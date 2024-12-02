@@ -1,5 +1,6 @@
-package dev.oblac.gart
+package dev.oblac.gart.liss1
 
+import dev.oblac.gart.Gart
 import dev.oblac.gart.color.Palettes
 import dev.oblac.gart.color.alpha
 import dev.oblac.gart.gfx.fillOf
