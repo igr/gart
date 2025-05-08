@@ -41,7 +41,7 @@ fun main() {
     }
 }
 
-var ndx = 1
+private var ndx = 1
 
 private var p = Palettes.colormap093.expand(128)
 
