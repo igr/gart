@@ -1,0 +1,11 @@
+art    = sun.solargraph.SolargraphKt
+module = arts:sun
+out    = output/solargraph
+par    = 6
+
+[branch seeds]
+seed = 1:8
+
+# the seed picks the cloudy days, cloud sets how many
+[branch weather]
+cloud = 0.2,0.45,0.7

@@ -1,0 +1,23 @@
+art    = lines.crinis.CrinisKt
+module = arts:lines
+out    = output/crinis_sweep
+par    = 4
+ss     = 2
+
+[branch cast]
+seed = 1:16
+
+[branch bands]
+bands = 8,12,16,24,32
+
+[branch band]
+band = 0.22,0.3,0.38,0.5
+
+[branch pitch]
+pitch = 3,3.8,4.6,6
+
+[branch turn]
+turn = 0.5,0.8,1,1.4
+
+[branch swirl]
+swirl = 0,0.3,0.6,0.8,1

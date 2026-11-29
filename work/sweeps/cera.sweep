@@ -1,0 +1,17 @@
+art    = cera.CeraKt
+module = arts:spirograph
+out    = output/cera_sweep
+par    = 4
+ss     = 2
+
+[branch cast]
+seed = 1:12
+
+[branch colors]
+pal = 43,1,13,79,31,57
+
+[branch tri]
+tri = 0,0.05,0.09,0.12,0.16,0.2
+
+[branch lumpy]
+lumpy = 0,0.04,0.1,0.2,0.3

@@ -1,0 +1,53 @@
+art = lines.striga.StrigaKt
+module = arts:lines
+out = output/striga
+fixed = ss=2
+par = 4
+
+[branch cast]
+seed = 1:12
+
+# edge is where black gives way to cream, fade how much of the stack it takes
+[branch crossover]
+seed = 1
+edge = 0.25,0.36,0.5
+fade = 0.15,0.3,0.6
+
+# vanish is where sticks start going missing, thin how long the last take to go
+[branch vanishing]
+seed = 1
+vanish = 0.65,0.8,1.0
+thin = 0.2,0.4,0.6
+
+# how far each stack rolls its own edge and vanish
+[branch wander]
+seed = 1
+wander = 0,0.12,0.25
+
+# pitch is stick to stick in px, wide the stick as a share of that
+[branch laying]
+seed = 1
+pitch = 5,7.5,10
+wide = 0.5,0.68,0.85
+
+# how many times the charcoal goes over each stick
+[branch charcoal]
+seed = 1
+passes = 1,2,3,4,6
+
+# how many stacks
+[branch stacks]
+seed = 1
+stacks = 5,7,10
+
+# disc radius in stack pitches (0 none), discx where it sits across
+[branch disc]
+seed = 1
+disc = 0,1.5,2.2
+discx = 0.3,0.5
+
+# cut is the mean height the stacks come back over the disc, spread the scatter
+[branch cover]
+seed = 1
+cut = 0.35,0.5,0.65
+spread = 0,0.2,0.35

@@ -1,0 +1,7 @@
+art    = congestus.CongestusKt
+module = arts:clouds
+out    = output/congestus_sweep
+par    = 2
+
+[branch seeds]
+seed = 1:12

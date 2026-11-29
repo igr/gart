@@ -1,6 +1,3 @@
-# example sweep: two different directions ("branches") for nervure.
-# run:  just dev sweep example
-
 art    = nervure.NervureKt
 module = arts:cell
 out    = output/nervure

@@ -1,0 +1,33 @@
+art = salum.SalumKt
+module = arts:sea
+out = output/salum
+par = 2
+ss = 2
+
+[branch cast]
+seed = 1,2,4,5,8,10,12
+
+[branch sun height]
+sun = 1.5,2.5,4,8,15
+
+[branch giant sun]
+giant = 6,9,16,30
+
+[branch glitter path]
+path = 0.15,0.3,0.55,1
+
+[branch wind]
+wind = 5,7,9,12,16
+
+[branch long waves]
+swell = 0.5,1.6,2.5
+
+[branch short waves]
+ripples = 1,1.6,2.2
+
+[branch more waves]
+wind = 4.5,6,9
+swell = 1,1.8,2.6
+
+[branch eye]
+eye = 1.2,3,8,25

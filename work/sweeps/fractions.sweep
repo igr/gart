@@ -1,0 +1,14 @@
+art    = retro.fractions.FractionsKt
+module = arts:retro
+out    = output/fractions
+par    = 6
+
+# how many units across, as many strips down
+[branch strips]
+strips = 1,2,3,4
+
+# where the sun is and how big
+[branch sun]
+sunx = 0.5,0.62
+suny = 0.5,0.58
+sunr = 0.22,0.28,0.34

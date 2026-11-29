@@ -1,0 +1,28 @@
+art    = ticktiletock.nidus.NidusKt
+module = arts:ticktiletock
+out    = output/nidus
+par    = 6
+
+[branch seeds]
+seed = 1:16
+
+# the big grid and how deep the grids go
+[branch structure]
+cols  = 3,4,5,6,8
+depth = 2,3,4
+
+# how many windows each grid gets
+[branch kids]
+kids = 1,2,3,4,6,8
+
+# a lot of windows, deep
+[branch busy]
+cols  = 4
+kids  = 6,8
+depth = 4,5
+
+# big arcs and one deep nest, over seeds
+[branch big]
+cols  = 4
+depth = 4
+seed  = 1:8

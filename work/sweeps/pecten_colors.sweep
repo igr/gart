@@ -1,0 +1,7 @@
+art    = lines.pecten.PectenKt
+module = arts:lines
+out    = output/pecten_colors
+par    = 6
+ss     = 1
+thumb  = 150
+pal    = 1:258

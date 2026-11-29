@@ -1,0 +1,19 @@
+art    = retro.triad.TriadKt
+module = arts:retro
+out    = output/triad
+par    = 6
+
+# the screens
+[branch screen]
+lpi = 16,24,34
+ar  = 15,30
+ab  = 45,60
+
+# the tone ramp along the diagonal
+[branch tone]
+lo = 0.1,0.2,0.4
+hi = 0.6,0.85,1
+
+# how big the three are together
+[branch scale]
+scale = 0.9,1,1.2,1.4
