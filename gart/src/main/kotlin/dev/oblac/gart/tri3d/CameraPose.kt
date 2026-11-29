@@ -26,4 +26,11 @@ data class CameraPose(
     )
 
     fun toCameraSpace(mesh: Mesh): Mesh = Mesh(mesh.faces.map(::toCameraSpace))
+
+    /**
+     * A direction in camera space, as a direction in the world. It is the turn of
+     * [toCameraSpace] backward, with no translation.
+     */
+    fun toWorldDirection(direction: Vec3): Vec3 =
+        rotateY(rotateX(direction, -pitch), yaw)
 }

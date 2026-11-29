@@ -1,37 +1,49 @@
 package dev.oblac.gart.tri3d
 
+import dev.oblac.gart.color.Palette
 import dev.oblac.gart.math.PIf
 import dev.oblac.gart.vector.Vec3
 import dev.oblac.gart.vector.vec3
 import kotlin.math.cos
 import kotlin.math.sin
 
-fun cube(colors: IntArray): Mesh {
+/**
+ * A cube from -1 to 1 on each axis. See [box] for the order of [colors].
+ */
+fun cube(colors: Palette): Mesh = box(vec3(-1, -1, -1), vec3(1, 1, 1), colors)
+
+/**
+ * A box with its sides square to the axes, from the corner [min] to the corner [max].
+ * Each side is two triangles.
+ *
+ * [colors] has one color for each side, in this order: front (the z of [min]), back,
+ * left (the x of [min]), right, top (the y of [max]), bottom.
+ */
+fun box(min: Vec3, max: Vec3, colors: Palette): Mesh {
     val v = arrayOf(
-        vec3(-1, -1, -1), vec3(1, -1, -1),
-        vec3(1, 1, -1), vec3(-1, 1, -1),
-        vec3(-1, -1, 1), vec3(1, -1, 1),
-        vec3(1, 1, 1), vec3(-1, 1, 1),
+        Vec3(min.x, min.y, min.z), Vec3(max.x, min.y, min.z),
+        Vec3(max.x, max.y, min.z), Vec3(min.x, max.y, min.z),
+        Vec3(min.x, min.y, max.z), Vec3(max.x, min.y, max.z),
+        Vec3(max.x, max.y, max.z), Vec3(min.x, max.y, max.z),
     )
 
-    // 6 sides, 2 triangles each
     val faces = listOf(
-        // front (z = -1)
+        // front
         Face(v[0], v[1], v[2], colors[0]),
         Face(v[0], v[2], v[3], colors[0]),
-        // back (z = 1)
+        // back
         Face(v[5], v[4], v[7], colors[1]),
         Face(v[5], v[7], v[6], colors[1]),
-        // left (x = -1)
+        // left
         Face(v[4], v[0], v[3], colors[2]),
         Face(v[4], v[3], v[7], colors[2]),
-        // right (x = 1)
+        // right
         Face(v[1], v[5], v[6], colors[3]),
         Face(v[1], v[6], v[2], colors[3]),
-        // top (y = 1)
+        // top
         Face(v[3], v[2], v[6], colors[4]),
         Face(v[3], v[6], v[7], colors[4]),
-        // bottom (y = -1)
+        // bottom
         Face(v[4], v[5], v[1], colors[5]),
         Face(v[4], v[1], v[0], colors[5]),
     )
