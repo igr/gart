@@ -51,13 +51,22 @@ verify piece hero="":
         echo "original: DIFFERS from $hero (see $check/default.png)"
         bad=1
     fi
+    # pixels where a channel differs by more than 25%. edge antialiasing stays under that, an
+    # unscaled 4.5 px rim in tiles was 80k px over it
+    off() { magick "$1" "$2" -compose difference -composite -separate -evaluate-sequence max -threshold 25% -format '%[fx:round(mean*w*h)]' info:; }
     prints=("$out"/[0-9]*.png)
     if [ ${#prints[@]} -eq 0 ]; then
         echo "print: none yet, run: just print"
     else
+        print="${prints[0]}"
         size="$(magick identify -format '%wx%h' "$hero")"
-        magick "${prints[0]}" -filter box -resize "${size}!" "$check/print-down.png"
-        off="$(magick compare -metric AE -fuzz 10% "$hero" "$check/print-down.png" null: 2>&1 | cut -d' ' -f1)"
-        echo "print: ${prints[0]} ($(magick identify -format '%wx%h' "${prints[0]}")), shrunk to $size: $off px off by more than 10%"
+        triple="$(( $(magick identify -format '%[fx:max(w,h)]' "$hero") * 3 ))"
+        magick "$print" -filter box -resize "${size}!" "$check/print-down.png"
+        # a render at 3x the default, shrunk the same way, has the same smooth edges as the print
+        java @"$dir/build/classpath.txt" -Dgart.headless=true -Dsize="$triple" -Dout="$check/triple" "$art" --render > /dev/null || exit 1
+        magick "$check/triple.png" -filter box -resize "${size}!" "$check/triple-down.png"
+        echo "print: $print ($(magick identify -format '%wx%h' "$print")), shrunk to $size:"
+        echo "  against a $triple px render, shrunk: $(off "$check/triple-down.png" "$check/print-down.png") px off"
+        echo "  against the hero: $(off "$hero" "$check/print-down.png") px off"
     fi
     exit $bad

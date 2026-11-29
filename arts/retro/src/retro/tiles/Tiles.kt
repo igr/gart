@@ -15,6 +15,7 @@ import dev.oblac.gart.gfx.vecTo
 import dev.oblac.gart.io.detectHeadlessFlags
 import dev.oblac.gart.io.ensureExtension
 import dev.oblac.gart.io.pf
+import dev.oblac.gart.io.pi
 import dev.oblac.gart.io.ps
 import dev.oblac.gart.math.lerp
 import org.jetbrains.skia.Canvas
@@ -34,17 +35,19 @@ import kotlin.math.exp
 private val sunx = pf("sunx", 0.62f, -1f..2f)
 private val suny = pf("suny", 0.58f, -1f..2f)
 private val sunr = pf("sunr", 0.28f, 0f..2f)
+private val size = pi("size", 1024, 256..16384)  // px a side. tiles-print.sweep makes it big
 private val out = ps("out", "tiles")
 
+private val k = size / 1024f // the rim and the frame are px at 1024, k grows them
 private const val RIM = 4.5f // paper rim round each disc, px
 private val paper = RetroColors.white01
 private val inkFill = fillOf(RetroColors.black01)
 private val redFill = fillOf(RetroColors.red01)
-private val rimStroke = strokeOf(paper, RIM)
+private val rimStroke = strokeOf(paper, RIM * k)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("tiles", 1024, 1024)
+    val gart = Gart.of("tiles", size, size)
     println(gart)
 
     val g = gart.gartvas()
@@ -82,14 +85,14 @@ private fun draw(c: Canvas, d: Dimension) {
     tiles.forEach { t ->
         c.save()
         c.clipPath(disc(t), ClipMode.INTERSECT, true)
-        tiles.filter { it !== t && it.at.distanceTo(t.at) < it.r + t.r + RIM && lies(it, t, sun) }
+        tiles.filter { it !== t && it.at.distanceTo(t.at) < it.r + t.r + RIM * k && lies(it, t, sun) }
             .forEach { c.clipPath(disc(it), ClipMode.DIFFERENCE, true) }
         c.drawCircle(t.at, t.r, if (t.red) redFill else inkFill)
         c.drawCircle(t.at, t.r, rimStroke)
         c.restore()
     }
 
-    c.drawBorder(d, 40f, paper)
+    c.drawBorder(d, 40f * k, paper)
 }
 
 private val SPIN = Degrees(70f)
@@ -99,7 +102,7 @@ private val SPIN = Degrees(70f)
 private fun lies(u: Tile, t: Tile, sun: Point): Boolean {
     val m = sun.vecTo(pointBetween(u.at, t.at)).rotate(SPIN.radians)
     val s = t.at.vecTo(u.at).dot(m)
-    return if (abs(s) > 1e-3f) s < 0f else u.at.distanceTo(sun) < t.at.distanceTo(sun)
+    return if (abs(s) > 1e-3f * k * k) s < 0f else u.at.distanceTo(sun) < t.at.distanceTo(sun)
 }
 
-private fun disc(t: Tile): Path = PathBuilder().addCircle(t.at.x, t.at.y, t.r + RIM / 2f).detach()
+private fun disc(t: Tile): Path = PathBuilder().addCircle(t.at.x, t.at.y, t.r + RIM * k / 2f).detach()
