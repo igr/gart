@@ -5,8 +5,8 @@
 # 492 renders across 11 branches at these settings - under the sweeper's 500-render guard, so
 # no yes=true is needed. par=6 matches this machine's cores.
 
-art    = work.pinna.PinnaKt
-module = work
+art    = pinna.PinnaKt
+module = arts:bubbles
 out    = output/pinna
 fixed  = ss=1
 par    = 6
