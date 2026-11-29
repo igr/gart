@@ -4,6 +4,7 @@ import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.drawBorder
 import dev.oblac.gart.gfx.drawCircle
@@ -31,6 +32,7 @@ private val sunx = pf("sunx", 0.62f, -1f..2f)
 private val suny = pf("suny", 0.58f, -1f..2f)
 private val sunr = pf("sunr", 0.28f, 0f..2f)
 private val strips = pi("strips", 1, 1..12) // units across and strips down. 2 is a grid of buttons with lace between
+private val size = pi("size", 1024, 256..16384)  // px a side. fractions-print.sweep makes it big
 private val out = ps("out", "fractions")
 
 private const val SS = 3
@@ -43,12 +45,13 @@ private val redFill = fillOf(RetroColors.red01)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("fractions", 1024, 1024)
+    val gart = Gart.of("fractions", size, size)
     println(gart)
 
-    val big = gart.supersampled(SS)
+    val ss = gart.fitSupersample(SS)
+    val big = gart.supersampled(ss)
     draw(big.canvas, big.d)
-    val g = big.downsample(SS)
+    val g = big.downsample(ss)
 
     gart.saveImage(g, out.ensureExtension("png"))
     if (!headless) gart.window().showImage(g)
