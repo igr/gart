@@ -31,3 +31,6 @@ readme:
 
 # Dev session: continuous compile + classloader-based hot restart.
 mod dev 'just/dev.just'
+
+# Print renders: the print sweeps that have no output yet.
+mod print 'just/print.just'

@@ -33,7 +33,8 @@ import org.jetbrains.skia.Surface
  *  - passes that belong to the paper - grain, print mottle, dither, a blur in output px - run
  *    after the downsample on the small canvas, or the box averages them away.
  *  - ss is a knob, `pi("ss", 3, 1..4)`: 3 for the hero, 2 in sweeps, 1 to iterate. It costs
- *    ss*ss in memory and fill; 1200 x 1800 at 3 is a 3600 x 5400 canvas.
+ *    ss*ss in memory and fill; 1200 x 1800 at 3 is a 3600 x 5400 canvas. At a print size,
+ *    [fitSupersample] lowers ss so the big canvas stays in memory.
  *  - the block mean is integer arithmetic in a fixed order, so a seeded piece renders bit for bit
  *    the same on every run and machine. Skia's samplers ([scaleImage]) are not that, and they
  *    only ever look at a fixed few source pixels whatever the ratio, so hairlines keep their
@@ -45,6 +46,13 @@ import org.jetbrains.skia.Surface
  * [downsample] brings it back. The header of this file says why.
  */
 fun Gart.supersampled(ss: Int): Gartvas = Gartvas(Dimension(d.w * ss, d.h * ss))
+
+/**
+ * The supersample factor for this gart: [ss], or less when the big canvas would pass [maxSide] px
+ * on its long side, never under 1. A screen size gets [ss]. A print size of several thousand px
+ * draws at 2x or 1x, because a 3x canvas of that size does not fit in memory.
+ */
+fun Gart.fitSupersample(ss: Int, maxSide: Int = 8192): Int = (maxSide / maxOf(d.w, d.h)).coerceIn(1, ss)
 
 /**
  * Shrinks a supersampled canvas by [ss] with a plain box average - see [boxDownsample]. Use this
