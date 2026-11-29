@@ -947,16 +947,19 @@ A collection of generative art pieces (ordered by name).
       <br><b>Sigillum003</b>
     </td>
     <td width="33%" align="center">
-      <a href="arts/mathy/sigillum.png"><img src="arts/mathy/sigillum_thumb.png" alt="Sigillum" width="100%"/></a>
-      <br><b>Sigillum</b>
+      <a href="arts/mathy/sigillum_sheet_cast.png"><img src="arts/mathy/sigillum_sheet_cast_thumb.png" alt="Sigillum Sheet Cast" width="100%"/></a>
+      <br><b>Sigillum Sheet Cast</b>
     </td>
   </tr>
   <tr>
     <td width="33%" align="center">
+      <a href="arts/mathy/sigillum.png"><img src="arts/mathy/sigillum_thumb.png" alt="Sigillum" width="100%"/></a>
+      <br><b>Sigillum</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/mathy/vinculum.png"><img src="arts/mathy/vinculum_thumb.png" alt="Vinculum" width="100%"/></a>
       <br><b>Vinculum</b>
     </td>
-    <td width="33%"></td>
     <td width="33%"></td>
   </tr>
 </table>
@@ -1341,19 +1344,15 @@ A collection of generative art pieces (ordered by name).
       <br><b>Kites</b>
     </td>
     <td width="33%" align="center">
-      <a href="arts/retro/ladder.png"><img src="arts/retro/ladder_thumb.png" alt="Ladder" width="100%"/></a>
-      <br><b>Ladder</b>
-    </td>
-    <td width="33%" align="center">
       <a href="arts/retro/overtone.png"><img src="arts/retro/overtone_thumb.png" alt="Overtone" width="100%"/></a>
       <br><b>Overtone</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/phases.png"><img src="arts/retro/phases_thumb.png" alt="Phases" width="100%"/></a>
       <br><b>Phases</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/quilt-star.png"><img src="arts/retro/quilt-star_thumb.png" alt="Quilt Star" width="100%"/></a>
       <br><b>Quilt Star</b>
@@ -1362,12 +1361,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/quilt.png"><img src="arts/retro/quilt_thumb.png" alt="Quilt" width="100%"/></a>
       <br><b>Quilt</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/rectaround.png"><img src="arts/retro/rectaround_thumb.png" alt="Rectaround" width="100%"/></a>
       <br><b>Rectaround</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/romb.png"><img src="arts/retro/romb_thumb.png" alt="Romb" width="100%"/></a>
       <br><b>Romb</b>
@@ -1376,12 +1375,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/rotor.png"><img src="arts/retro/rotor_thumb.png" alt="Rotor" width="100%"/></a>
       <br><b>Rotor</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/shutter.png"><img src="arts/retro/shutter_thumb.png" alt="Shutter" width="100%"/></a>
       <br><b>Shutter</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/stripes1.png"><img src="arts/retro/stripes1_thumb.png" alt="Stripes1" width="100%"/></a>
       <br><b>Stripes1</b>
@@ -1390,16 +1389,17 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/tiles.png"><img src="arts/retro/tiles_thumb.png" alt="Tiles" width="100%"/></a>
       <br><b>Tiles</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/triad.png"><img src="arts/retro/triad_thumb.png" alt="Triad" width="100%"/></a>
       <br><b>Triad</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/weft.png"><img src="arts/retro/weft_thumb.png" alt="Weft" width="100%"/></a>
       <br><b>Weft</b>
     </td>
+    <td width="33%"></td>
     <td width="33%"></td>
   </tr>
 </table>
