@@ -25,7 +25,8 @@ import kotlin.math.sin
  * cogs - a checkerboard where every edge between two squares gets two waves in it, the more the
  * closer it is to the sun. both squares share the edge, so they still fit, only now one has teeth
  * where the other has gaps. far off they are plain squares, near the sun cogs and stars. the cogs
- * in the sun are red.
+ * in the sun are red. the frame cuts the outer squares in half. when it ran along an edge the
+ * waves poked slivers over it.
  */
 private val sunx = pf("sunx", 0.57f, -1f..2f)
 private val suny = pf("suny", 0.53f, -1f..2f)

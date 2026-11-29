@@ -58,3 +58,10 @@ private fun normalizeTurn(v: Float, turn: Float): Float {
  * interchangeable; this one is bit-exact with the hand-written expression.
  */
 fun degToRad(deg: Float): Float = deg * PIf / 180f
+
+/**
+ * Radians to degrees in single precision, `rad * 180f / PIf`. This is the reverse of [degToRad]
+ * and it is bit-exact with the hand-written expression for the same reason: [toDegrees] goes
+ * through Double.
+ */
+fun radToDeg(rad: Float): Float = rad * 180f / PIf
