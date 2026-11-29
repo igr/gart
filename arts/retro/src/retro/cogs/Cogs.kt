@@ -4,6 +4,7 @@ import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.distanceTo
 import dev.oblac.gart.gfx.drawBorder
@@ -32,13 +33,14 @@ private val sunx = pf("sunx", 0.57f, -1f..2f)
 private val suny = pf("suny", 0.53f, -1f..2f)
 private val sunr = pf("sunr", 0.28f, 0f..2f)
 private val n = pi("n", 10, 2..60)    // squares across
+private val size = pi("size", 1024, 256..16384)  // px a side. cogs-print.sweep makes it big
 private val out = ps("out", "cogs")
 
 private const val SS = 3
 private const val FRAME = 40f / 1024f
 private const val BEND = 0.168f  // how far a wave goes off the straight edge at the sun, squares
 private const val REACH = 0.75f  // where the edges are straight again, page widths from the sun
-private const val CUTS = 40
+private const val CUTS = 40     // points on an edge at 1024 px, more on a bigger page
 private const val MORE = 2 // squares past the frame on every side, so bent edges dont show a gap
 
 private val paper = RetroColors.white01
@@ -47,12 +49,13 @@ private val redFill = fillOf(RetroColors.red01)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("cogs", 1024, 1024)
+    val gart = Gart.of("cogs", size, size)
     println(gart)
 
-    val big = gart.supersampled(SS)
+    val ss = gart.fitSupersample(SS)
+    val big = gart.supersampled(ss)
     draw(big.canvas, big.d)
-    val g = big.downsample(SS)
+    val g = big.downsample(ss)
 
     gart.saveImage(g, out.ensureExtension("png"))
     if (!headless) gart.window().showImage(g)
@@ -65,6 +68,7 @@ private fun draw(c: Canvas, d: Dimension) {
     val origin = frame - cell / 2
     val sun = Point(sunx * d.wf, suny * d.hf)
     val m = n + 2 * MORE
+    val cuts = CUTS * size / 1024
 
     fun corner(i: Int, j: Int) = Point(origin + (i - MORE) * cell, origin + (j - MORE) * cell)
 
@@ -74,8 +78,8 @@ private fun draw(c: Canvas, d: Dimension) {
         val s = 1f - t
         val bend = BEND * cell * s * s * (3 - 2 * s)
         val along = a.vecTo(b)
-        return (0..CUTS).map { k ->
-            val u = k / CUTS.toFloat()
+        return (0..cuts).map { k ->
+            val u = k / cuts.toFloat()
             val off = bend * sin(4 * PIf * u) / cell
             Point(a.x + along.x * u - along.y * off, a.y + along.y * u + along.x * off)
         }
