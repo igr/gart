@@ -3,6 +3,7 @@ package dev.oblac.gart.tri3d
 import dev.oblac.gart.vector.Vec3
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -65,5 +66,17 @@ class CameraTest {
         val camera = Camera(screenCx = 100f, screenCy = 100f, scale = 50f, distance = 7f)
 
         assertEquals(Vec3(0f, 0f, -7f), camera.eye)
+    }
+
+    @Test
+    fun aThinFaceThatIsFarFromTheOriginFacesTheCameraFromOneSideOnly() {
+        // the float normal of this face is zero, and then the face has no front
+        val a = Vec3(0f, 0f, 5f)
+        val b = Vec3(5000f, 5001f, 5f)
+        val c = Vec3(4999f, 5000f, 5f)
+        val camera = Camera(screenCx = 8f, screenCy = 8f, scale = 4f, distance = 4f)
+
+        assertTrue(camera.isFrontFacing(Face(a, b, c, color = 1)))
+        assertFalse(camera.isFrontFacing(Face(a, c, b, color = 1)))
     }
 }

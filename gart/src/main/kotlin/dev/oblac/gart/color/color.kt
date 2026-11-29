@@ -133,6 +133,22 @@ fun Int.toStrokePaint(width: Float): Paint = strokeOf(this, width)
 fun Long.toIntColor(): Int = alpha(this.toInt(), 255)
 
 /**
+ * Scales the RGB of a straight colour by its alpha, as Skia keeps a pixel on a surface (see
+ * [dev.oblac.gart.Gartmap]). The alpha does not change, and an opaque colour comes back as it is.
+ * [unpremultiply] is the way back.
+ */
+fun premultiply(color: Int): Int {
+    val a = alpha(color)
+    if (a == 255) return color
+    return argb(
+        a,
+        (red(color) * a + 127) / 255,
+        (green(color) * a + 127) / 255,
+        (blue(color) * a + 127) / 255,
+    )
+}
+
+/**
  * Undoes premultiplied alpha: a pixel read back from a Skia surface (see [dev.oblac.gart.Gartmap])
  * has its RGB already scaled by its alpha, and this lifts the straight colour back out. Alpha is
  * kept. Channels are divided with rounding, the inverse of how Skia premultiplies; a pixel with

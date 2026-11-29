@@ -3,6 +3,7 @@ package dev.oblac.gart.tri3d
 import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gartmap
 import dev.oblac.gart.Gartvas
+import dev.oblac.gart.color.premultiply
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.Image
 
@@ -11,6 +12,9 @@ import org.jetbrains.skia.Image
  *
  * Unlike the painter's algorithm, a z-buffer correctly handles
  * intersecting triangles and complex depth orderings.
+ *
+ * A background or a face can be half clear. The buffer keeps each color as
+ * the canvas does, with its alpha already in the channels.
  *
  * Usage:
  * ```
@@ -27,11 +31,11 @@ class ZBuffer(val width: Int, val height: Int, private val shading: Shading = Sh
     internal val gartmap = Gartmap(gartvas)
 
     /**
-     * Clears the buffer: depth to +infinity, color to background.
+     * Clears the buffer. It sets each depth to [Float.MAX_VALUE] and each color to [background].
      */
     fun clear(background: Int = 0) {
         depth.fill(Float.MAX_VALUE)
-        gartmap.fill(background)
+        gartmap.fill(premultiply(background))
     }
 
     /**
@@ -59,7 +63,7 @@ class ZBuffer(val width: Int, val height: Int, private val shading: Shading = Sh
         val invZb = 1f / zb
         val invZc = 1f / zc
 
-        val faceColor = shading.color(face, face.normal())
+        val faceColor = premultiply(shading.color(face, face.normal()))
 
         // bounding box, clipped to screen
         val minX = maxOf(0, minOf(pa.x, pb.x, pc.x).toInt())

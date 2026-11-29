@@ -127,7 +127,8 @@ There is really **a lot of features**, and I'm not sure how to organize them, bu
 
 - Perspective: block3d (two-point perspective)
 - Scene rendering: Scene, Camera, LightSource, ZBuffer (per-pixel depth buffer)
-- Meshes: cube, sphere (UV), Face/Mesh primitives, 3D rotation matrices
+- Ray casting: RayMesh, MeshTree (box tree over a mesh), Lens (pinhole, stereographic) with Scene.renderLens
+- Meshes: cube, box, sphere (UV), Face/Mesh primitives, 3D rotation matrices
 
 ## Generators
 

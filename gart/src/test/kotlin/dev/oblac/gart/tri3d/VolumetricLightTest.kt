@@ -1,6 +1,8 @@
 package dev.oblac.gart.tri3d
 
+import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gartmap
+import dev.oblac.gart.Gartvas
 import dev.oblac.gart.color.argb
 import dev.oblac.gart.vector.Vec3
 import kotlin.test.Test
@@ -388,6 +390,252 @@ class VolumetricLightTest {
 
     // --- helpers --------------------------------------------------------------
 
+    @Test
+    fun renderDrawsAWallOfVerySmallFaces() {
+        // a white wall from -0.5 to 0.5 at z = 0, cut into 128 x 128 squares. twice the area of
+        // a triangle is 6e-5, and the triangle test must not drop a face for its size
+        val n = 128
+        val white = argb(255, 255, 255, 255)
+        val faces = ArrayList<Face>()
+        for (i in 0 until n) for (j in 0 until n) {
+            val x0 = -0.5f + i / n.toFloat()
+            val x1 = -0.5f + (i + 1) / n.toFloat()
+            val y0 = -0.5f + j / n.toFloat()
+            val y1 = -0.5f + (j + 1) / n.toFloat()
+            faces += Face(Vec3(x0, y0, 0f), Vec3(x1, y0, 0f), Vec3(x1, y1, 0f), white)
+            faces += Face(Vec3(x0, y0, 0f), Vec3(x1, y1, 0f), Vec3(x0, y1, 0f), white)
+        }
+        val background = argb(255, 0, 0, 128)
+
+        val gv = VolumetricLight(
+            lights = listOf(LightSource(Vec3(0f, 0f, -3f))),
+            samples = 0,
+            ambient = 0.5f,
+            background = background,
+        ).render(defaultCamera(), Mesh(faces), 16, 16)
+
+        val gm = Gartmap(gv)
+        // the wall is 4 px wide round the middle of the 16 x 16 page
+        assertNotEquals(background, gm.pixels[8 * 16 + 8], "the wall is in the middle of the page")
+        assertEquals(background, gm.pixels[0], "the corner sees past the wall")
+    }
+
+    @Test
+    fun renderDrawsAHalfClearBackgroundHalfAsBrightOverBlack() {
+        val gv = VolumetricLight(
+            lights = listOf(LightSource(Vec3(0f, 0f, -10f))),
+            samples = 0,
+            background = argb(128, 255, 0, 0),
+        ).render(defaultCamera(), emptyMesh(), 16, 16)
+
+        // 255 * 128 / 255 = 128 of red over black
+        assertEquals(argb(255, 128, 0, 0), overBlack(gv)[8 * 16 + 8])
+    }
+
+    @Test
+    fun renderDrawsAHalfClearFaceHalfAsBrightOverBlack() {
+        // ambient 1 and no direct light: the face keeps its own color
+        val mesh = Mesh(listOf(frontTriangle(argb(128, 255, 0, 0))))
+        val gv = VolumetricLight(
+            lights = listOf(LightSource(Vec3(0f, 0f, -4f))),
+            samples = 0,
+            strength = 0f,
+            ambient = 1f,
+            background = 0,
+        ).render(defaultCamera(), mesh, 16, 16)
+
+        assertEquals(argb(255, 128, 0, 0), overBlack(gv)[8 * 16 + 8])
+    }
+
+    @Test
+    fun renderKeepsALitHalfClearBackgroundHalfClear() {
+        // a strong red light in front of a ground of half-clear black. the light makes the color
+        // of the ground full red, and the ground stays half clear: 255 * 128 / 255 = 128 over black
+        for (mode in VolumetricBlend.entries) {
+            val gv = VolumetricLight(
+                lights = listOf(LightSource(Vec3(0f, 0f, 0f), color = argb(255, 255, 0, 0))),
+                samples = 8,
+                strength = 2f,
+                blendMode = mode,
+                falloff = Falloff.NONE,
+                background = argb(128, 0, 0, 0),
+            ).render(defaultCamera(), emptyMesh(), 16, 16)
+
+            assertEquals(argb(128, 128, 0, 0), Gartmap(gv).pixels[8 * 16 + 8], "pixel, blend $mode")
+            assertEquals(argb(255, 128, 0, 0), overBlack(gv)[8 * 16 + 8], "over black, blend $mode")
+        }
+    }
+
+    @Test
+    fun renderKeepsALitHalfClearFaceHalfClear() {
+        // the same light on a half-clear black face. ambient 1 keeps the color of the face
+        val mesh = Mesh(listOf(frontTriangle(argb(128, 0, 0, 0))))
+        val gv = VolumetricLight(
+            lights = listOf(LightSource(Vec3(0f, 0f, -2f), color = argb(255, 255, 0, 0))),
+            samples = 8,
+            strength = 2f,
+            ambient = 1f,
+            falloff = Falloff.NONE,
+            background = argb(255, 0, 0, 0),
+        ).render(defaultCamera(), mesh, 16, 16)
+
+        assertEquals(argb(255, 128, 0, 0), overBlack(gv)[8 * 16 + 8])
+    }
+
+    @Test
+    fun applyKeepsALitHalfClearBackgroundHalfClear() {
+        // the same light and ground as for render, through the z-buffer. the two give one answer
+        for (mode in VolumetricBlend.entries) {
+            val zb = freshZBuffer(fill = argb(128, 0, 0, 0))
+            VolumetricLight(
+                lights = listOf(LightSource(Vec3(0f, 0f, 0f), color = argb(255, 255, 0, 0))),
+                samples = 8,
+                strength = 2f,
+                blendMode = mode,
+                falloff = Falloff.NONE,
+            ).apply(zb, defaultCamera(), emptyMesh())
+
+            assertEquals(argb(128, 128, 0, 0), sampleColor(zb, 8, 8), "pixel, blend $mode")
+            val page = Gartvas(Dimension(16, 16))
+            page.canvas.clear(argb(255, 0, 0, 0))
+            zb.drawTo(page.canvas)
+            assertEquals(argb(255, 128, 0, 0), Gartmap(page).pixels[8 * 16 + 8], "over black, blend $mode")
+        }
+    }
+
+    @Test
+    fun renderLightsAThinFaceThatIsFarFromTheOrigin() {
+        // the middle of pixel (8, 8) is on the axis of this camera, and its ray goes exactly to
+        // the first corner of the face. the winding turns the normal to the eye, and the strong
+        // lamp is on that side, so the white face must stay white
+        val camera = Camera(screenCx = 8.5f, screenCy = 8.5f, scale = 4f, distance = 4f)
+        val white = argb(255, 255, 255, 255)
+        val thin = Face(Vec3(0f, 0f, 5f), Vec3(4999f, 5000f, 5f), Vec3(5000f, 5001f, 5f), white)
+
+        val gv = VolumetricLight(
+            lights = listOf(LightSource(Vec3(0f, 0f, 0f))),
+            samples = 0,
+            strength = 2f,
+            falloff = Falloff.NONE,
+            background = argb(255, 0, 0, 0),
+        ).render(camera, Mesh(listOf(thin)), 16, 16)
+
+        assertEquals(white, Gartmap(gv).pixels[8 * 16 + 8])
+    }
+
+    @Test
+    fun renderKeepsTheLightOfTheOpenRaysOffTheCoveredRays() {
+        // 64 rays in each pixel. the black wall covers the left part of the middle pixel and
+        // hides the red lamp from the eye side. so a ray that hits the wall gets no light, and a
+        // ray that passes it goes into the light, but ends on a ground that is fully clear
+        val gv = lampBehindAWallEdge(background = 0).render(defaultCamera(), wallToTheLeft(), 16, 16)
+
+        val pixel = Gartmap(gv).pixels[8 * 16 + 8]
+        assertTrue(alpha(pixel) in 1..254, "the edge pixel is half covered: alpha ${alpha(pixel)}")
+        assertEquals(0, red(pixel), "red on the edge pixel")
+        assertEquals(argb(255, 0, 0, 0), overBlack(gv)[8 * 16 + 8])
+    }
+
+    @Test
+    fun renderGivesEachRayOfAPixelItsOwnLight() {
+        // the same wall and lamp, on a black ground. a ray in the light is full red and a ray
+        // on the wall is black, so the red of the edge pixel is the part of its rays that pass
+        // the wall. the alpha of the same pixel on a clear ground is the part that hit it
+        val light = lampBehindAWallEdge(background = argb(255, 0, 0, 0))
+        val covered = alpha(Gartmap(lampBehindAWallEdge(background = 0).render(defaultCamera(), wallToTheLeft(), 16, 16)).pixels[8 * 16 + 8])
+
+        val pixel = Gartmap(light.render(defaultCamera(), wallToTheLeft(), 16, 16)).pixels[8 * 16 + 8]
+
+        assertEquals(255, alpha(pixel))
+        // each of the two parts is cut to a whole number, so the sum can be 1 under 255
+        assertTrue(red(pixel) + covered in 254..255, "red ${red(pixel)} and covered $covered")
+        assertEquals(0, green(pixel))
+        assertEquals(0, blue(pixel))
+    }
+
+    @Test
+    fun applyGivesThePictureOfRenderOnAnEmptySceneWithManyRaysInAPixel() {
+        // with no mesh the two have the same rays and the same ground. the lamp is in the view,
+        // so near it some of the 16 rays of a pixel get more light than a channel holds
+        val ground = argb(255, 32, 32, 32)
+        for (mode in VolumetricBlend.entries) {
+            val vl = VolumetricLight(
+                lights = listOf(LightSource(Vec3(0.3f, 0.2f, 1f), color = argb(255, 255, 0, 0))),
+                samples = 4,
+                blendMode = mode,
+                maxDistance = 10f,
+                antiAlias = 16,
+                seed = 7L,
+                background = ground,
+            )
+            val rendered = Gartmap(vl.render(defaultCamera(), emptyMesh(), 16, 16)).pixels
+            val zb = freshZBuffer(fill = ground)
+
+            vl.apply(zb, defaultCamera(), emptyMesh())
+
+            val differ = rendered.indices.count { rendered[it] != zb.gartmap.pixels[it] }
+            assertEquals(0, differ, "pixels that differ, blend $mode")
+            assertTrue(rendered.count { it != ground } > 100, "the light is on the page, blend $mode")
+        }
+    }
+
+    @Test
+    fun renderTakesTheMeanOfMoreRaysThanAnIntSumHolds() {
+        // 255 for each of these rays is one step past the largest Int
+        val white = argb(255, 255, 255, 255)
+
+        val gv = VolumetricLight(lights = emptyList(), samples = 0, antiAlias = RAYS_PAST_AN_INT, background = white)
+            .render(onePixelCamera(), emptyMesh(), 1, 1)
+
+        assertEquals(white, Gartmap(gv).pixels[0])
+    }
+
+    @Test
+    fun applyTakesTheMeanOfMoreRaysThanAnIntSumHolds() {
+        // the white lamp has no falloff, so each ray adds all the light that a channel holds
+        val zb = freshZBuffer(1, 1, fill = argb(255, 10, 20, 30))
+
+        VolumetricLight(lights = listOf(LightSource(Vec3(0f, 0f, 0f))), samples = 1, falloff = Falloff.NONE, antiAlias = RAYS_PAST_AN_INT)
+            .apply(zb, onePixelCamera(), emptyMesh())
+
+        assertEquals(argb(255, 255, 255, 255), sampleColor(zb, 0, 0))
+    }
+
+    // a camera for a picture of one pixel. the ray of that pixel goes along the axis
+    private fun onePixelCamera() = Camera(screenCx = 0.5f, screenCy = 0.5f, scale = 4f, distance = 4f)
+
+    // a strong red lamp behind the wall of [wallToTheLeft], and 64 rays in each pixel
+    private fun lampBehindAWallEdge(background: Int) = VolumetricLight(
+        lights = listOf(LightSource(Vec3(-5f, 0f, 3f), color = argb(255, 255, 0, 0))),
+        samples = 8,
+        strength = 20f,
+        falloff = Falloff.NONE,
+        antiAlias = 64,
+        background = background,
+    )
+
+    /**
+     * An opaque black wall in the plane z = 0, from far left to x = 0.125. For the default
+     * camera that edge is at 8.5 px, the middle of the pixel in column 8.
+     */
+    private fun wallToTheLeft(): Mesh {
+        val black = argb(255, 0, 0, 0)
+        val a = Vec3(-10f, -10f, 0f)
+        val b = Vec3(0.125f, -10f, 0f)
+        val c = Vec3(0.125f, 10f, 0f)
+        val d = Vec3(-10f, 10f, 0f)
+        return Mesh(listOf(Face(a, d, c, black), Face(a, c, b, black)))
+    }
+
+    private fun alpha(c: Int): Int = (c shr 24) and 0xFF
+
+    private fun overBlack(gv: Gartvas): IntArray {
+        val page = Gartvas(Dimension(16, 16))
+        page.canvas.clear(argb(255, 0, 0, 0))
+        page.canvas.drawImage(gv.snapshot(), 0f, 0f)
+        return Gartmap(page).pixels
+    }
+
     private fun defaultCamera() = Camera(screenCx = 8f, screenCy = 8f, scale = 4f, distance = 4f)
 
     /**
@@ -429,4 +677,9 @@ class VolumetricLightTest {
     private fun red(c: Int): Int = (c shr 16) and 0xFF
     private fun green(c: Int): Int = (c shr 8) and 0xFF
     private fun blue(c: Int): Int = c and 0xFF
+
+    private companion object {
+        // the smallest count of rays whose alphas, 255 each, are more than an Int holds
+        const val RAYS_PAST_AN_INT = Int.MAX_VALUE / 255 + 1
+    }
 }

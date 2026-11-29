@@ -2,6 +2,7 @@ package ppt
 
 import dev.oblac.gart.DrawFrame
 import dev.oblac.gart.color.CssColors
+import dev.oblac.gart.color.Palette
 import dev.oblac.gart.color.CssColors.coral
 import dev.oblac.gart.color.CssColors.deepSkyBlue
 import dev.oblac.gart.color.CssColors.gold
@@ -126,7 +127,7 @@ val slide13 = DrawFrame { c, d, f ->
     val t = f.frameTimeSeconds
     //--- src: 4 3D cube
     val cubeMesh = cube(
-        intArrayOf(coral, deepSkyBlue, mediumSeaGreen, gold, mediumPurple, orange)
+        Palette.of(coral, deepSkyBlue, mediumSeaGreen, gold, mediumPurple, orange)
     )
     val rotated = Mesh(cubeMesh.faces.map { face ->
         face.rotateY(t * 0.8f).rotateX(t * 0.5f)
