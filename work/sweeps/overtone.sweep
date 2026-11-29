@@ -1,0 +1,14 @@
+art    = retro.overtone.OvertoneKt
+module = arts:retro
+out    = output/overtone
+par    = 6
+
+# where the sun is and how big
+[branch sun]
+sunx = 0.5,0.58
+suny = 0.5,0.56
+sunr = 0.28,0.34
+
+# how many strings
+[branch n]
+n = 24,30,36,45,60,80

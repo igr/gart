@@ -1,0 +1,12 @@
+art = flexus.FlexusKt
+module = arts:fluid
+out = output/flexus
+par = 3
+
+[branch cast]
+seed = 1:12
+
+# every cool palette over the same bed
+[branch colors]
+seed = 3
+pal = 1:256

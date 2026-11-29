@@ -1,0 +1,18 @@
+art    = retro.quilt.QuiltKt
+module = arts:retro
+out    = output/quilt
+par    = 6
+
+# the two rules
+[branch rule]
+rule = rings,star
+
+# how many squares across
+[branch squares]
+n = 8,10,12,16,20
+
+# where the sun is and how big
+[branch sun]
+sunx = 0.5,0.62
+suny = 0.5,0.58
+sunr = 0.2,0.28,0.36

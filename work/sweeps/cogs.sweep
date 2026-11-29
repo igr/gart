@@ -1,0 +1,14 @@
+art    = retro.cogs.CogsKt
+module = arts:retro
+out    = output/cogs
+par    = 6
+
+# how many squares across
+[branch squares]
+n = 6,8,10,12,14
+
+# where the sun is and how big
+[branch sun]
+sunx = 0.5,0.57
+suny = 0.5,0.53
+sunr = 0.2,0.28,0.36

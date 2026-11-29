@@ -1,0 +1,20 @@
+art    = lines.cincinnus.CincinnusKt
+module = arts:lines
+out    = output/cincinnus_sweep
+par    = 4
+ss     = 2
+
+[branch cast]
+seed = 1:12
+
+[branch strokes]
+strokes = 30,45,60,80,100
+
+[branch eyes]
+eyes = 3,4,5,6,8
+
+[branch dots]
+dots = 0,1500,4000,8000
+
+[branch rough]
+rough = 0,0.5,1,1.5

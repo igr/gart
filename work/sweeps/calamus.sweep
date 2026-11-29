@@ -1,0 +1,15 @@
+art    = calamus.CalamusKt
+module = arts:flowforce
+out    = output/calamus_sweep
+par    = 6
+ss     = 2
+
+[branch cast]
+seed = 1:12
+
+# how many hills under the stream
+[branch flow]
+hills = 2,5,8
+
+[branch spacing]
+dsep = 14,18,24,32,44

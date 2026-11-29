@@ -1,0 +1,101 @@
+art    = sf.SF15Kt
+module = arts:sf
+out    = output/sf15
+par    = 4
+fixed  = ss=2
+
+# how far above the disk plane we look
+[branch tilt]
+tilt = 70,80,86
+
+# zoom, turn and where the hole sits
+[branch frame]
+view = 17,22,25,30
+rot  = 0,-16,-30
+
+[branch place]
+lookx = -4,-2.5,0
+looky = -2.5,-1,0,1
+
+# ring count and arc between dots
+[branch pen]
+rings = 16,28,40
+pitch = 0.3,0.4,0.6
+
+# mark size over a plain dot
+[branch mark]
+grow   = 1.6,2,2.5
+
+# dust density
+[branch dust]
+dens = 1,2,4,6
+
+# the shadow and the photon ring poured from grains
+[branch sand]
+sand = 0,0.6,0.85,0.97
+
+# denser in the middle, thin at the rim
+[branch fade]
+sand = 0.92
+fade = 0,0.5,0.75,0.95
+
+[branch gamma]
+gamma = 0.35,0.5,0.75
+
+# lumpy gas: noise in ln r and round the orbit
+[branch clump]
+clump  = 0,0.5,0.8,1.2
+clumpy = 1.2,3
+
+# one hot spot with a tail, hotphi is where
+[branch hot]
+hotphi  = 90,180,270
+hot     = 3,6
+hottail = 4,8
+
+# the photon ring beamed: thick on the near side
+[branch ring]
+lop = 0,0.5,0.8
+
+# gas falling in off the last stable orbit. spin -1 winds the wrong way
+[branch infall]
+infall  = 0,0.5,1
+streams = 4,8
+spin    = 1,-1
+
+# the dark band over the sun, the hot spot knocked out
+[branch band]
+hotw = 1.1,2.5,3.5,5
+hot  = 6,14
+
+# the outer disk thins away
+[branch rim]
+rim = 0,0.5,0.7,0.9
+
+# grain size by light
+[branch coarse]
+coarse = 0,0.6,1,1.6
+
+[branch spot]
+hot     = 14,28
+
+# zoom
+[branch zoom]
+view = 17,19.5,22,25
+
+# a toe on the light, no grain under it
+[branch toe]
+toe = 0,0.2,0.3,0.4
+
+[branch looky]
+looky = 0,2,3,4
+
+[branch level]
+rot = -16,0
+
+[branch level-y]
+looky = 2,3,4
+
+[branch doppler]
+doppler = 0,0.5,1
+shiftfrom = 1,1.15

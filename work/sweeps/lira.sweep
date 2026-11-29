@@ -1,0 +1,17 @@
+art    = lines.lira.LiraKt
+module = arts:lines
+out    = output/lira_sweep
+par    = 4
+ss     = 2
+
+[branch cast]
+seed = 1:16
+
+[branch lines]
+lines = 8,14,22,32
+
+[branch thin]
+thin = 0.15,0.35,0.7,1
+
+[branch change]
+change = 0,0.5,1,1.6

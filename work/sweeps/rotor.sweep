@@ -1,0 +1,10 @@
+art    = retro.rotor.RotorKt
+module = arts:retro
+out    = output/rotor
+par    = 6
+
+# where the sun is and how far the swelling reaches
+[branch sun]
+sunx  = 0.5,0.62
+suny  = 0.5,0.58
+swell = 0.3,0.4

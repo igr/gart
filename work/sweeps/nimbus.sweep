@@ -1,0 +1,10 @@
+art    = nimbus.NimbusKt
+module = arts:clouds
+out    = output/nimbus_sweep
+par    = 4
+
+[branch seeds]
+seed = 1:24
+
+[branch sag]
+sag = 0,0.06,0.12,0.2,0.3

@@ -1,0 +1,19 @@
+art    = fulgor.FulgorKt
+module = work
+out    = output/fulgor_sweep
+par    = 6
+
+[branch cast]
+seed = 1:12
+
+[branch script]
+lines = 3,5,7
+loops = 0.3,0.65,1
+
+[branch hand]
+slant = 0,0.3,0.6
+xh    = 50,70,100
+
+[branch glass]
+tube = 7,11,18
+glow = 0.4,1,2

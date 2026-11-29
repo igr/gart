@@ -1,0 +1,30 @@
+art    = alea.AleaKt
+module = arts:rects
+out    = output/alea
+fixed  = ss=2
+par    = 6
+
+[branch cast]
+seed = 1:16
+
+# diamond order
+[branch order]
+seed = 5
+n = 16,24,32,40,56,72,96
+
+# 4 colours off a cool palette, 0 is the built-in quartet
+[branch colour]
+seed = 5
+pal = 0,3,12,35,52,85,110,140
+
+# grout width and corner radius, on both grounds (dark 0 is cream grout)
+[branch stone]
+seed = 5
+gap = 0.02,0.08,0.16,0.28
+round = 0.0,0.14,0.35
+dark = 0,1
+
+# tone wobble inside each colour
+[branch wobble]
+seed = 5
+jitter = 0.0,0.10,0.22,0.38

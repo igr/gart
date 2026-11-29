@@ -1,8 +1,3 @@
-# ocellus - around render 050 of ocellus_layouts (the flood look on pal 5, seed 14): one soft
-# body over most of the page, turquoise corners, yellow and red tops. every branch keeps 050's
-# values and moves one thing; each branch has 050 itself in it, to compare against.
-# run: just dev sweep ocellus_050
-
 art = ocellus.OcellusKt
 module = arts:bubbles
 out = output/ocellus_050
@@ -10,7 +5,6 @@ par = 4
 fixed = pal=5 seed=14 count=12 low=4 deep=1.6 core=0.06 room=0.03 margin=0.12 band=0.009 grow=3 fuse=1.2 pool=5
 
 [branch seeds]
-# other bodies, same look
 seed = 1:30
 
 [branch melt]

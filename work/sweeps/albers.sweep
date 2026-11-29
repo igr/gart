@@ -1,0 +1,14 @@
+art    = retro.albers.AlbersKt
+module = arts:retro
+out    = output/albers
+par    = 6
+
+# where the sun is and how big
+[branch sun]
+sunx = 0.4,0.6
+suny = 0.42,0.58
+sunr = 0.25,0.33,0.42
+
+# dot size
+[branch dots]
+size = 0.2,0.3,0.4,0.48

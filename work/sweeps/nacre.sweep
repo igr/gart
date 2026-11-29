@@ -1,0 +1,24 @@
+art = nacre.NacreKt
+module = arts:mathy
+out = output/nacre
+fixed = ss=2
+par = 2
+
+[branch cast]
+seed = 7,19,31,47
+
+[branch buckling]
+seed = 19
+fold = 0.6,1.0,1.4
+
+[branch winding]
+seed = 19
+curl = -0.6,0.8,1.4
+
+[branch ridges]
+seed = 19
+ribs = 90,150,210
+
+[branch glaze]
+seed = 19
+pearl = 0,0.62,1

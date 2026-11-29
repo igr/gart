@@ -1,0 +1,18 @@
+art    = retro.cavea.CaveaKt
+module = arts:retro
+out    = output/cavea_sweep
+par    = 6
+
+# how far the cage goes and how thick the beams are
+[branch cage]
+reach = 1,2,3
+beam  = 0.16,0.24,0.32
+
+# where the eye looks
+[branch look]
+yaw   = 200,215,230
+pitch = -45,-30,-15
+
+# how much of the sky is on the page
+[branch lens]
+lens = 1.0,1.4,1.9

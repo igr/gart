@@ -1,0 +1,13 @@
+art    = gutta.GuttaKt
+module = arts:sea
+out    = output/gutta_sweep
+par    = 4
+
+[branch cast]
+seed = 1:12
+
+[branch drops]
+drops = 1,2,3,5,8
+
+[branch water]
+ripple = 32,64,120

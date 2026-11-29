@@ -1,0 +1,17 @@
+art    = nm.NM2Kt
+module = arts:neuromancer
+out    = output/nm2
+par    = 6
+
+[branch cast]
+seed = 1:24
+
+# how many times the mandala comes round
+[branch fold]
+seed = 1
+fold = 5,7,9
+
+# how thick the silver boils in
+[branch specks]
+seed   = 1
+specks = 60000,120000,240000

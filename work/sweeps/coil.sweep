@@ -1,0 +1,18 @@
+art    = retro.coil.CoilKt
+module = arts:retro
+out    = output/coil
+par    = 6
+
+# which way the stripes run
+[branch seam]
+seam = 0,135,180,200,218,225,240,300
+
+# how thick the rings are
+[branch course]
+course = 0.022,0.028,0.034,0.04
+
+# where the sun is and how big
+[branch sun]
+sunx = 0.5,0.62
+suny = 0.5,0.58
+sunr = 0.22,0.28,0.34

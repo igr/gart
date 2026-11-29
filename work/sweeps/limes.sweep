@@ -1,0 +1,18 @@
+art    = retro.limes.LimesKt
+module = arts:retro
+out    = output/limes_sweep
+par    = 6
+
+# how hard the spokes and the rims bend
+[branch blade]
+whirl = 0,0.3,0.5,0.7
+curl  = 0,0.2,0.35,0.5
+
+# where the first hub is
+[branch eye]
+eyex = 0.38,0.5,0.62
+eyey = 0.42,0.5,0.58
+
+# the plane turned round that hub
+[branch turn]
+turn = 0,11,22,33

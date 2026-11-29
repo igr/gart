@@ -1,0 +1,39 @@
+art    = cuneus.CuneusKt
+module = arts:metro
+out    = output/cuneus
+fixed  = ss=2
+par    = 6
+
+# seed moves only the vertex jitter and the eye wander
+[branch cast]
+seed = 1:12
+
+# where the nest sinks to. 0.41 is the incentre
+[branch eye]
+seed = 1
+eye = 0.15,0.20,0.24,0.28,0.34,0.41,0.50
+
+# how the arms lose slope inward. 0 keeps the triangles similar, 1 needles
+[branch pinch]
+seed = 1
+pinch = 0.0,0.25,0.5,0.73,0.9,1.0
+
+# line pitch
+[branch pitch]
+seed = 1
+pitch = 0.02,0.03,0.045
+
+# vertex hops down a column, so the wedge count
+[branch wedge]
+seed = 1
+hops = 3,4,5,6,8
+
+# how many columns
+[branch columns]
+seed = 1
+cols = 1,2,3,4
+
+# slide of the odd columns, share of a hop
+[branch shift]
+seed = 1
+shift = -0.5,-0.25,0.0,0.25,0.5,0.75,1.0
