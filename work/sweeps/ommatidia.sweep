@@ -8,7 +8,7 @@
 # no yes=true is needed. par=6 matches this machine's cores.
 
 art    = ommatidia.OmmatidiaKt
-module = arts:triangular
+module = arts:cell
 out    = output/ommatidia
 fixed  = ss=1
 par    = 6

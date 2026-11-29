@@ -4,8 +4,8 @@
 # run:  just dev sweep cirrus     (writes pngs + one contact sheet per branch to output/cirrus)
 # 356 renders across 8 branches, about a second and a half each - well under the 500 guard.
 
-art    = work.cirrus.CirrusKt
-module = work
+art    = cirrus.CirrusKt
+module = arts:flowforce
 out    = output/cirrus
 par    = 5
 
