@@ -51,4 +51,14 @@ object BwColors {
     const val warmBlack4 = 0xFF453f3d.toInt()
     const val warmBlack5 = 0xFF57504d.toInt()
 
+    const val stoneWhite = 0xFFF5F2EA.toInt()
+    const val stoneLight = 0xFFD9D3C6.toInt()
+    const val stoneGray = 0xFFB8B4AB.toInt()
+    const val stoneDark = 0xFF68655F.toInt()
+    const val stoneBlack = 0xFF201F22.toInt()
+
+    const val cementWhite = 0xFFF0EBE0.toInt()
+    const val cementCream = 0xFFE8E0CF.toInt()
+    const val cementBlack = 0xFF2A2A2D.toInt()
+
 }

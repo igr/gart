@@ -64,9 +64,10 @@ sealed interface Angle {
     fun normalize(): Angle
 }
 
+// Radians.degrees and Degrees.radians are getters, not by lazy: a lazy adds two objects to every angle, used or not
 data class Radians(val value: Float) : Angle {
     override val radians = value
-    override val degrees by lazy { value * RADIANS_TO_DEGREES }
+    override val degrees get() = value * RADIANS_TO_DEGREES
 
     override fun normalize(): Radians = Radians(normalizeRad(value))
 
@@ -84,7 +85,7 @@ data class Radians(val value: Float) : Angle {
 private const val DEGREES_TO_RADIANS = PIf / 180f
 
 data class Degrees(val value: Float) : Angle {
-    override val radians by lazy { value * DEGREES_TO_RADIANS }
+    override val radians get() = value * DEGREES_TO_RADIANS
     override val degrees = value
 
     override fun normalize(): Degrees = Degrees(normalizeDeg(value))
