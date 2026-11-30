@@ -28,7 +28,9 @@ data class Vec2(val x: Float, val y: Float) {
     fun cross(other: Vec2) = x * other.y - y * other.x
 
     fun length() = length(x, y)
-    val magnitude by lazy { length() }
+
+    // magnitude and angle are getters, not by lazy: each lazy adds two objects to every Vec2, used or not
+    val magnitude: Float get() = length()
 
     fun normalize(): Vec2 {
         return if (magnitude == 0f) this
@@ -56,7 +58,7 @@ data class Vec2(val x: Float, val y: Float) {
     /**
      * Returns the angle of the vector in radians.
      */
-    val angle by lazy { Radians.of(atan2(y, x)) }
+    val angle: Angle get() = Radians.of(atan2(y, x))
 
     companion object {
         val ZERO = Vec2(0f, 0f)
@@ -75,10 +77,8 @@ fun length(v: Vec2) = length(v.x, v.y)
  * A [Vec2] you can write into: one instance, reused, for loops that would otherwise mint a
  * fresh vector every step.
  *
- * [Vec2] is not as cheap as it looks — `magnitude` and `angle` are `by lazy`, so constructing
- * one allocates five objects (the vector, two lambdas, two synchronized lazy delegates), not
- * one. That is fine anywhere the vector is a result you keep and a rounding error in the
- * allocation count doesn't matter, and it is not fine in a per-pixel or per-step loop.
+ * Each [Vec2] is a new object. That is fine for a result you keep. In a per-pixel or
+ * per-step loop it is one allocation per step, and the JIT does not always remove it.
  *
  * Use this as an out-parameter there, and [toVec2] at the boundary when you want a real value
  * back. It carries no operators that return a new instance on purpose: everything here mutates
