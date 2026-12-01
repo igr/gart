@@ -1,0 +1,6 @@
+art    = retro.quilt.QuiltKt
+module = arts:retro
+out    = output/print/quilt-star
+sheet  = off
+rule   = star
+size   = 6000

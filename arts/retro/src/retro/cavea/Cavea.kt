@@ -5,6 +5,7 @@ import dev.oblac.gart.angle.Degrees
 import dev.oblac.gart.angle.Radians
 import dev.oblac.gart.color.Palette
 import dev.oblac.gart.color.RetroColors
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.io.detectHeadlessFlags
 import dev.oblac.gart.io.ensureExtension
 import dev.oblac.gart.io.pf
@@ -29,6 +30,7 @@ private val reach = pi("reach", 2, 1..12)         // cells from the middle out t
 private val lens = pf("lens", 1.4f, 0.2f..6f)     // how much sky. at 1 the middle of each side is 90 degrees off ahead
 private val yaw = Degrees(pf("yaw", 215f))        // where the eye looks, round
 private val pitch = Degrees(pf("pitch", -30f))    // and up. 215 and -30 look back into the cage, not out of it
+private val size = pi("size", 1024, 256..16384)  // px a side. cavea-print.sweep makes it big
 private val out = ps("out", "cavea")
 
 private const val FRAME = 40f / 1024f // paper round the square, page widths
@@ -48,7 +50,7 @@ private val EYE = Vec3(0.6f, -0.38f, 0.42f)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("cavea", 1024, 1024)
+    val gart = Gart.of("cavea", size, size)
     println(gart)
     val g = gart.gartvas()
     val c = g.canvas
@@ -63,7 +65,7 @@ fun main(args: Array<String>) {
 
     val frame = (FRAME * d.w).toInt()
     val side = d.w - 2 * frame
-    val view = Scene.renderLens(glass, eye, cage(), side, side, inks[PAPER], ss = SS)
+    val view = Scene.renderLens(glass, eye, cage(), side, side, inks[PAPER], ss = gart.fitSupersample(SS))
     c.drawImage(view.snapshot(), frame.toFloat(), frame.toFloat())
 
     gart.saveImage(g, out.ensureExtension("png"))

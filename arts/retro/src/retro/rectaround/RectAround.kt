@@ -1,13 +1,15 @@
 package retro.rectaround
 
 import dev.oblac.gart.Dimension
-import dev.oblac.gart.Drawing
 import dev.oblac.gart.Gart
-import dev.oblac.gart.Gartvas
 import dev.oblac.gart.angle.Angle
 import dev.oblac.gart.angle.Degrees
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.gfx.*
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import dev.oblac.gart.math.Transform
 import dev.oblac.gart.math.doubleLoop
 import org.jetbrains.skia.Canvas
@@ -15,28 +17,21 @@ import org.jetbrains.skia.Path
 import org.jetbrains.skia.Point
 import org.jetbrains.skia.Rect
 
-fun main() {
-    val gart = Gart.of("rectaround", 1280, 1280)
+private val size = pi("size", 1280, 256..16384)  // px a side. rectaround-print.sweep makes it big
+private val out = ps("out", "rectaround")
+
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("rectaround", size, size)
     println(gart)
 
-    val w = gart.window()
+    // its all px of the 1280 page, so it draws there and the canvas scales it up to size
     val g = gart.gartvas()
+    g.canvas.scale(size / 1280f, size / 1280f)
+    draw(g.canvas, Dimension(1280, 1280))
 
-    // Hot reload requires a real class to be created, not a lambda!
-
-    val draw = RectAroundDraw(g)
-
-    // save image
-    //g.draw(draw)
-    gart.saveImage(g)
-
-    w.show(draw)
-}
-
-private class RectAroundDraw(g: Gartvas) : Drawing(g) {
-    init {
-        draw(g.canvas, g.d)
-    }
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
 }
 
 private fun draw(c: Canvas, d: Dimension) {

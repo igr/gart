@@ -1,0 +1,5 @@
+art    = retro.triad.TriadKt
+module = arts:retro
+out    = output/print/triad
+sheet  = off
+size   = 6000

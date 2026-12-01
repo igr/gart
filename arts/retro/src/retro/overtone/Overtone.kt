@@ -4,6 +4,7 @@ import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.fillOf
 import dev.oblac.gart.gfx.toClosedPath
@@ -30,6 +31,7 @@ private val sunx = pf("sunx", 0.5f, -1f..2f)      // the sun, page widths
 private val suny = pf("suny", 0.56f, -1f..2f)
 private val sunr = pf("sunr", 0.34f, 0f..2f)
 private val n = pi("n", 45, 1..300)            // strings. 30 stops while the leaves are still shapes, 80 ends in grey fuzz
+private val size = pi("size", 1024, 256..16384)  // px a side. overtone-print.sweep makes it big
 private val out = ps("out", "overtone")
 
 private const val FRAME = 40f / 1024f
@@ -43,12 +45,13 @@ private val redFill = fillOf(RetroColors.red01)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("overtone", 1024, 1024)
+    val gart = Gart.of("overtone", size, size)
     println(gart)
 
-    val big = gart.supersampled(SS)
+    val ss = gart.fitSupersample(SS)
+    val big = gart.supersampled(ss)
     draw(big.canvas, big.d)
-    val g = big.downsample(SS)
+    val g = big.downsample(ss)
 
     gart.saveImage(g, out.ensureExtension("png"))
     if (!headless) gart.window().showImage(g)

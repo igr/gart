@@ -5,6 +5,10 @@ import dev.oblac.gart.Gart
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.gfx.Point
 import dev.oblac.gart.gfx.fillOf
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import dev.oblac.gart.math.f
 import dev.oblac.gart.math.i
 import dev.oblac.gart.perspective.Block3D
@@ -13,18 +17,21 @@ import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.PathBuilder
 import org.jetbrains.skia.Point
 
-fun main() {
-    val gart = Gart.of("boks", 1024, 1024)
+private val size = pi("size", 1024, 256..16384)  // px a side. boks-print.sweep makes it big
+private val out = ps("out", "boks")
+
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("boks", size, size)
     println(gart)
 
-    val d = gart.d
-    val w = gart.window()
-
+    // its all px of the 1024 page, so it draws there and the canvas scales it up to size
     val g = gart.gartvas()
-    val c = g.canvas
-    draw(c, d)
-    gart.saveImage(g)
-    w.showImage(g)
+    g.canvas.scale(size / 1024f, size / 1024f)
+    draw(g.canvas, Dimension(1024, 1024))
+
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
 }
 
 private fun draw(c: Canvas, d: Dimension) {

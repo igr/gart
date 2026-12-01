@@ -1,0 +1,5 @@
+art    = retro.weft.WeftKt
+module = arts:retro
+out    = output/print/weft
+sheet  = off
+size   = 6000

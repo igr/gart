@@ -16,6 +16,7 @@ import dev.oblac.gart.gfx.vecTo
 import dev.oblac.gart.io.detectHeadlessFlags
 import dev.oblac.gart.io.ensureExtension
 import dev.oblac.gart.io.pf
+import dev.oblac.gart.io.pi
 import dev.oblac.gart.io.ps
 import dev.oblac.gart.math.lerp
 import dev.oblac.gart.math.wrapPi
@@ -37,17 +38,19 @@ import kotlin.math.ln
 private val sunx = pf("sunx", 0.62f, -1f..2f)    // the sun
 private val suny = pf("suny", 0.58f, -1f..2f)
 private val swell = pf("swell", 0.3f, 0.01f..2f)
+private val size = pi("size", 1024, 256..16384)  // px a side. rotor-print.sweep makes it big
 private val out = ps("out", "rotor")
 
+private val k = size / 1024f // the rim and the frame are px at 1024, k grows them
 private const val RIM = 4.5f // paper rim round each disc
 private val paper = RetroColors.white01
 private val inkFill = fillOf(RetroColors.black01)
 private val redFill = fillOf(RetroColors.red01)
-private val rimStroke = strokeOf(paper, RIM)
+private val rimStroke = strokeOf(paper, RIM * k)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("rotor", 1024, 1024)
+    val gart = Gart.of("rotor", size, size)
     println(gart)
 
     val g = gart.gartvas()
@@ -77,8 +80,8 @@ private fun draw(c: Canvas, d: Dimension) {
             val v = sun.vecTo(Point((i + 0.5f) * cell, (j + 0.5f) * cell))
             val r = v.length()
             val q = r / (FALL * d.wf)
-            val k = r / (swell * d.wf)
-            Tile(sun.offset(v.rotate(TWIST.radians * exp(-q * q))), lerp(FAR, NEAR, exp(-k * k)) * cell, r < SUNR * d.wf)
+            val s = r / (swell * d.wf)
+            Tile(sun.offset(v.rotate(TWIST.radians * exp(-q * q))), lerp(FAR, NEAR, exp(-s * s)) * cell, r < SUNR * d.wf)
         }
     }
 
@@ -86,14 +89,14 @@ private fun draw(c: Canvas, d: Dimension) {
     tiles.forEach { t ->
         c.save()
         c.clipPath(disc(t), ClipMode.INTERSECT, true)
-        tiles.filter { it !== t && it.at.distanceTo(t.at) < it.r + t.r + RIM && lies(it, t, sun) }
+        tiles.filter { it !== t && it.at.distanceTo(t.at) < it.r + t.r + RIM * k && lies(it, t, sun) }
             .forEach { c.clipPath(disc(it), ClipMode.DIFFERENCE, true) }
         c.drawCircle(t.at, t.r, if (t.red) redFill else inkFill)
         c.drawCircle(t.at, t.r, rimStroke)
         c.restore()
     }
 
-    c.drawBorder(d, 40f, paper)
+    c.drawBorder(d, 40f * k, paper)
 }
 
 private val SPIN = Degrees(70f)
@@ -105,4 +108,4 @@ private fun lies(u: Tile, t: Tile, sun: Point): Boolean {
     return if (abs(h) > 1e-6f) h < 0f else a.length() < b.length()
 }
 
-private fun disc(t: Tile): Path = PathBuilder().addCircle(t.at.x, t.at.y, t.r + RIM / 2f).detach()
+private fun disc(t: Tile): Path = PathBuilder().addCircle(t.at.x, t.at.y, t.r + RIM * k / 2f).detach()

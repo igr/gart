@@ -10,6 +10,7 @@ import dev.oblac.gart.gfx.fillOf
 import dev.oblac.gart.io.detectHeadlessFlags
 import dev.oblac.gart.io.ensureExtension
 import dev.oblac.gart.io.pf
+import dev.oblac.gart.io.pi
 import dev.oblac.gart.io.ps
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.PathBuilder
@@ -19,7 +20,8 @@ import org.jetbrains.skia.Rect
 private val sunx = pf("sunx", 0.6f, -1f..2f)  // the sun, page widths. never drawn, only the bands flip in it
 private val suny = pf("suny", 0.58f, -1f..2f)
 private val sunr = pf("sunr", 0.33f, 0f..3f)
-private val size = pf("size", 0.3f, 0f..0.7f) // dot radius over cell
+private val dot = pf("dot", 0.3f, 0f..0.7f)   // dot radius over cell
+private val size = pi("size", 1024, 256..16384)  // px a side. albers-print.sweep makes it big
 private val out = ps("out", "albers")
 
 private const val N = 12 // dots across, the band widths below are counted in these cells
@@ -34,7 +36,7 @@ private val red = fillOf(RetroColors.red01)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("albers", 1024, 1024)
+    val gart = Gart.of("albers", size, size)
     println(gart)
 
     val g = gart.gartvas()
@@ -55,10 +57,10 @@ private fun draw(c: Canvas, d: Dimension) {
     c.restore()
 
     for (j in 0 until N) for (i in 0 until N) {
-        c.drawCircle(Point((i + 0.5f) * cell, (j + 0.5f) * cell), size * cell, red)
+        c.drawCircle(Point((i + 0.5f) * cell, (j + 0.5f) * cell), dot * cell, red)
     }
 
-    c.drawBorder(d, 40f, paper)
+    c.drawBorder(d, 40f * d.wf / 1024f, paper)
 }
 
 private fun drawBands(c: Canvas, d: Dimension, cell: Float, turned: Boolean) {

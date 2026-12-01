@@ -4,6 +4,7 @@ import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.distanceTo
 import dev.oblac.gart.gfx.drawBorder
@@ -40,7 +41,8 @@ import kotlin.math.sqrt
 private val sunx = pf("sunx", 0.62f, -1f..2f)
 private val suny = pf("suny", 0.58f, -1f..2f)
 private val rings = pi("rings", 3, 0..8)            // how many rings round the sun go red
-private val size = pf("size", 0.05f, 0.01f..0.3f)   // short edge of a kite, page widths
+private val edge = pf("edge", 0.05f, 0.01f..0.3f)   // short edge of a kite, page widths
+private val size = pi("size", 1024, 256..16384)     // px a side. kites-print.sweep makes it big
 private val out = ps("out", "kites")
 
 private const val SS = 3
@@ -55,12 +57,13 @@ private val redFill = fillOf(RetroColors.red01)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("kites", 1024, 1024)
+    val gart = Gart.of("kites", size, size)
     println(gart)
 
-    val big = gart.supersampled(SS)
+    val ss = gart.fitSupersample(SS)
+    val big = gart.supersampled(ss)
     draw(big.canvas, big.d)
-    val g = big.downsample(SS)
+    val g = big.downsample(ss)
 
     gart.saveImage(g, out.ensureExtension("png"))
     if (!headless) gart.window().showImage(g)
@@ -71,7 +74,8 @@ private fun draw(c: Canvas, d: Dimension) {
     val sun = Point(sunx * d.wf, suny * d.hf)
     val reach = listOf(Point(0f, 0f), Point(d.wf, 0f), Point(0f, d.hf), Point(d.wf, d.hf)).maxOf { it.distanceTo(sun) }
 
-    val curves = curves(board(sun, size * d.wf, 1.05f * reach))
+    val near = 0.05f * (d.wf / (1024f * SS)) // corners closer than this are one. px of the default canvas
+    val curves = curves(board(sun, edge * d.wf, 1.05f * reach, near), near)
     val round = curves.filter { it.contains(sun.x, sun.y) }.sortedBy { it.bounds.width }
 
     val page = PathBuilder().addRect(Rect.makeWH(d.wf, d.hf)).detach()
@@ -97,16 +101,16 @@ private fun Tile.corners(): List<Point> {
 
 // five kites round the sun, cut smaller pass by pass. an odd pass leaves five dart tips there,
 // so the count stays even
-private fun board(sun: Point, s: Float, reach: Float): List<Tile> {
+private fun board(sun: Point, s: Float, reach: Float, near: Float): List<Tile> {
     var n = 0
     while (s * PHI.pow(n) * PHI * cos(T / 2) < reach) n += 2
     var tiles = (0 until 5).map { Tile(Kind.KITE, sun, PIf / 2 + T + it * 2 * T, s * PHI.pow(n)) }
-    repeat(n) { tiles = deflate(tiles) }
+    repeat(n) { tiles = deflate(tiles, near) }
     return tiles
 }
 
 // a dart sticks out over the edge of the tile it comes from, so the neighbour makes it too
-private fun deflate(tiles: List<Tile>): List<Tile> {
+private fun deflate(tiles: List<Tile>, near: Float): List<Tile> {
     val next = mutableListOf<Tile>()
     for (t in tiles) {
         val s = t.s / PHI
@@ -123,11 +127,11 @@ private fun deflate(tiles: List<Tile>): List<Tile> {
             }
         }
     }
-    val seen = Corners()
+    val seen = Corners(near)
     return next.distinctBy { listOf(it.kind, seen.id(it.head), seen.id(it.corners()[2])) }
 }
 
-private class Corners {
+private class Corners(private val near: Float) {
     val at = mutableListOf<Point>()
     private val cells = HashMap<Long, MutableList<Int>>()
 
@@ -135,7 +139,7 @@ private class Corners {
         val cx = floor(p.x).toLong()
         val cy = floor(p.y).toLong()
         for (dx in -1..1) for (dy in -1..1) {
-            cells[(cx + dx) * 1_000_003L + cy + dy]?.forEach { if (at[it].distanceTo(p) < 0.05f) return it }
+            cells[(cx + dx) * 1_000_003L + cy + dy]?.forEach { if (at[it].distanceTo(p) < near) return it }
         }
         at += p
         cells.getOrPut(cx * 1_000_003L + cy) { mutableListOf() } += at.size - 1
@@ -148,8 +152,8 @@ private class Corners {
 // a long edge has a kite head or a dart side at one end, and both arcs cross it the same
 // distance from there. so walking from tile to tile over the long edges closes the curve.
 // curves that run off the board stay open and are dropped, theyre all well off the page
-private fun curves(tiles: List<Tile>): List<Path> {
-    val ids = Corners()
+private fun curves(tiles: List<Tile>, near: Float): List<Path> {
+    val ids = Corners(near)
     val corner = tiles.map { t -> t.corners().map { ids.id(it) } }
     // the long edge from the head of tile i to its side
     fun key(i: Int, side: Int): Long {

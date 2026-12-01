@@ -3,6 +3,7 @@ package retro.shutter
 import dev.oblac.gart.Gart
 import dev.oblac.gart.Gartmap
 import dev.oblac.gart.color.RetroColors
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.gfx.drawBorder
 import dev.oblac.gart.io.detectHeadlessFlags
 import dev.oblac.gart.io.ensureExtension
@@ -28,6 +29,7 @@ private val suny = pf("suny", 0.5f, -1f..2f)
 private val sunr = pf("sunr", 0.12f, 0f..1f)
 private val blades = pi("blades", 5, 1..24)
 private val turns = pf("turns", 0.8f, -4f..4f) // how far the wheel turns while the page prints. 0 is a still wheel
+private val size = pi("size", 1024, 256..16384)  // px a side. shutter-print.sweep makes it big
 private val out = ps("out", "shutter")
 
 private const val SS = 3
@@ -41,13 +43,14 @@ private val red = RetroColors.red01
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("shutter", 1024, 1024)
+    val gart = Gart.of("shutter", size, size)
     println(gart)
 
-    val px = print(gart.d.w * SS, gart.d.h * SS)
+    val ss = gart.fitSupersample(SS)
+    val px = print(gart.d.w * ss, gart.d.h * ss)
     val g = gart.gartvas()
     Gartmap(g).use { m ->
-        boxDownsample(px, SS, m)
+        boxDownsample(px, ss, m)
         m.drawToCanvas()
     }
     g.canvas.drawBorder(gart.d, FRAME * gart.d.wf, paper)

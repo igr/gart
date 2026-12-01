@@ -4,23 +4,31 @@ import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.gfx.*
-import dev.oblac.gart.math.rndf
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pf
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.PaintStrokeCap
 import kotlin.math.sin
 
-fun main() {
-    val gart = Gart.of("stripes1", 1024, 1024)
+private val phase = pf("phase", 0.38874f, -0.4f..0.4f) // where the bottom wave starts. it was a new random pick every run, this is the one in stripes1.png
+private val size = pi("size", 1024, 256..16384)  // px a side. stripes1-print.sweep makes it big
+private val out = ps("out", "stripes1")
+
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("stripes1", size, size)
     println(gart)
 
+    // its all px of the 1024 page, so it draws there and the canvas scales it up to size
     val g = gart.gartvas()
-    val d = g.d
-    val c = g.canvas
-    val w = gart.window()
+    g.canvas.scale(size / 1024f, size / 1024f)
+    draw(g.canvas, Dimension(1024, 1024))
 
-    draw(c, d)
-    gart.saveImage(g)
-    w.showImage(g)
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
 }
 
 private val colorBack = RetroColors.black01
@@ -45,7 +53,7 @@ private val stroke = 20f
 private fun drawFromBottom(c: Canvas, d: Dimension, gap: Int) {
     val h = 800f
 
-    val yyOff = rndf(-0.4f, 0.4f)
+    val yyOff = phase
     val yyPeriod = 0.005f//rndf(0.0005f, 0.002f)
 
     (0 until d.w step gap).forEachIndexed { _, x ->

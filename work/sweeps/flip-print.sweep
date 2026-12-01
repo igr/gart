@@ -1,0 +1,5 @@
+art    = retro.flip.FlipKt
+module = arts:retro
+out    = output/print/flip
+sheet  = off
+size   = 6000

@@ -32,6 +32,7 @@ private val n = pi("n", 28, 2..200)            // threads across, both ways
 private val float = pi("float", 7, 1..30)      // crossings a thread floats over before it ties down. 1 is plain weave, all dots
 private val shift = pf("shift", 0.5f, 0f..1f)  // how far the tie moves on from one thread to the next, over the repeat. 0.5 lays bricks, 1/8 a twill
 private val gap = pf("gap", 0.16f, 0f..0.9f)   // paper between threads, over cell
+private val size = pi("size", 1024, 256..16384)  // px a side. weft-print.sweep makes it big
 private val out = ps("out", "weft")
 
 private val paper = RetroColors.white01
@@ -40,7 +41,7 @@ private val redFill = fillOf(RetroColors.red01)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("weft", 1024, 1024)
+    val gart = Gart.of("weft", size, size)
     println(gart)
 
     val g = gart.gartvas()
@@ -67,7 +68,7 @@ private fun draw(c: Canvas, d: Dimension) {
     weave(c, cell, weftOnTop, redFill, inkFill)
     c.restore()
 
-    c.drawBorder(d, 40f, paper)
+    c.drawBorder(d, 40f * d.wf / 1024f, paper)
 }
 
 private fun weave(c: Canvas, cell: Float, weftOnTop: Array<BooleanArray>, warp: Paint, weft: Paint) {
