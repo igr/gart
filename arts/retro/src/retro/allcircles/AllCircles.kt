@@ -1,36 +1,30 @@
 package retro.allcircles
 
 import dev.oblac.gart.Dimension
-import dev.oblac.gart.Drawing
 import dev.oblac.gart.Gart
-import dev.oblac.gart.Gartvas
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.gfx.*
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import org.jetbrains.skia.Canvas
 
-fun main() {
-    val gart = Gart.of("all-circles", 1024, 1024)
+private val size = pi("size", 1024, 256..16384)  // px a side. all-circles-print.sweep makes it big
+private val out = ps("out", "all-circles")
+
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("all-circles", size, size)
     println(gart)
 
-    val w = gart.window()
+    // its all px of the 1024 page, so it draws there and the canvas scales it up to size
     val g = gart.gartvas()
+    g.canvas.scale(size / 1024f, size / 1024f)
+    draw(g.canvas, Dimension(1024, 1024))
 
-    val draw = MyDraw3(g)
-
-    // save image
-    g.draw(draw)
-    gart.saveImage(g)
-
-    w.show(draw)
-}
-
-/**
- * This version draws static image.
- */
-private class MyDraw3(g: Gartvas) : Drawing(g) {
-    init {
-        draw(g.canvas, g.d)
-    }
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
 }
 
 private fun draw(c: Canvas, d: Dimension) {

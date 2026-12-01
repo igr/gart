@@ -42,13 +42,14 @@ private val ay = Degrees(pf("ay", 0f))        // screen angles, degrees. each fo
 private val ar = Degrees(pf("ar", 30f))
 private val ab = Degrees(pf("ab", 60f))
 private val scale = pf("scale", 1.2f, 0.1f..3f) // the three together, round the page middle. 1.2 lets the frame cut them
+private val size = pi("size", 1024, 256..16384)  // px a side. triad-print.sweep makes it big
 private val out = ps("out", "triad")
 
 private val paper = RetroColors.white01
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("triad", 1024, 1024)
+    val gart = Gart.of("triad", size, size)
     println(gart)
 
     val g = gart.gartvas()
@@ -88,7 +89,7 @@ private fun draw(c: Canvas, d: Dimension) {
         c.restore()
     }
 
-    c.drawBorder(d, 40f, paper)
+    c.drawBorder(d, 40f * d.wf / 1024f, paper)
 }
 
 // an ink as what it lets through, so one ink alone on paper is exactly its colour and only the

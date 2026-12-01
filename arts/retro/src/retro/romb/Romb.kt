@@ -3,35 +3,34 @@ package retro.romb
 import dev.oblac.gart.*
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.gfx.*
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.Point
 import kotlin.math.min
 
-fun main() {
-    val gart = Gart.of("romb", 1024, 1024)
+private val size = pi("size", 1024, 256..16384)  // px a side. romb-print.sweep makes it big
+private val out = ps("out", "romb")
+
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("romb", size, size)
     println(gart)
 
-    val w = gart.window()
+    // its all px of the 1024 page, so it draws there and the canvas scales it up to size
     val g = gart.gartvas()
-    val draw = MyDraw(g)
+    g.canvas.scale(size / 1024f, size / 1024f)
+    draw(g.canvas, Dimension(1024, 1024))
+    //val b = Gartmap(g)
+    //b.updatePixelsFromCanvas()
+    //liquify(b, Circle(d.w * 0.8f, d.h.toFloat(), min(d.w, d.h).toFloat()), 0.7f)
+    //b.drawToCanvas()
 
-    g.draw(draw)
-    gart.saveImage(g)
-
-    w.show(draw)
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
 }
-
-private class MyDraw(val g: Gartvas) : Drawing(g) {
-    val b = Gartmap(g)
-    override fun draw(c: Canvas, d: Dimension, f: Frames) {
-        draw(g.canvas, d)
-        //b.updatePixelsFromCanvas()
-        //liquify(b, Circle(d.w * 0.8f, d.h.toFloat(), min(d.w, d.h).toFloat()), 0.7f)
-        //b.drawToCanvas()
-        c.draw(g)
-    }
-}
-
 
 private fun draw(c: Canvas, d: Dimension) {
     c.clear(RetroColors.white01)

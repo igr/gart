@@ -40,13 +40,27 @@ verify piece hero="":
     hero="{{hero}}"
     [ -n "$hero" ] || hero="$dir/{{piece}}.png"
     [ -f "$hero" ] || { echo "no hero at $hero, pass it: just print verify {{piece}} <hero.png>"; exit 1; }
+    # the other keys of the sweep pick a variant (rule = star), every render here gets them too
+    keys=()
+    while IFS= read -r line; do
+        line="${line%%#*}"
+        [[ "$line" =~ ^[[:space:]]*([A-Za-z0-9_.]+)[[:space:]]*=[[:space:]]*(.*[^[:space:]]) ]] || continue
+        case "${BASH_REMATCH[1]}" in
+            art|module|out|par|name|thumb|sheet|sample|limit|timeout|yes|dry|continue|vary|spread|steps|fixed|size) ;;
+            *) keys+=("-D${BASH_REMATCH[1]}=${BASH_REMATCH[2]}") ;;
+        esac
+    done < "$sweep"
     ./gradlew ":$module:classes" ":$module:writeClasspath" -q || exit 1
     check="output/verify/{{piece}}"
     mkdir -p "$check"
-    java @"$dir/build/classpath.txt" -Dgart.headless=true -Dout="$check/default" "$art" --render > /dev/null || exit 1
+    java @"$dir/build/classpath.txt" -Dgart.headless=true "${keys[@]}" -Dout="$check/default" "$art" --render > /dev/null || exit 1
     bad=0
+    pixels() { magick "$1" rgba:- | shasum; }
     if cmp -s "$check/default.png" "$hero"; then
         echo "original: same as $hero, bit for bit"
+    elif [ "$(pixels "$check/default.png")" = "$(pixels "$hero")" ]; then
+        # an old hero was saved by an older encoder: same pixels, other bytes
+        echo "original: same pixels as $hero, bit for bit (the png is packed another way)"
     else
         echo "original: DIFFERS from $hero (see $check/default.png)"
         bad=1
@@ -63,7 +77,7 @@ verify piece hero="":
         triple="$(( $(magick identify -format '%[fx:max(w,h)]' "$hero") * 3 ))"
         magick "$print" -filter box -resize "${size}!" "$check/print-down.png"
         # a render at 3x the default, shrunk the same way, has the same smooth edges as the print
-        java @"$dir/build/classpath.txt" -Dgart.headless=true -Dsize="$triple" -Dout="$check/triple" "$art" --render > /dev/null || exit 1
+        java @"$dir/build/classpath.txt" -Dgart.headless=true "${keys[@]}" -Dsize="$triple" -Dout="$check/triple" "$art" --render > /dev/null || exit 1
         magick "$check/triple.png" -filter box -resize "${size}!" "$check/triple-down.png"
         echo "print: $print ($(magick identify -format '%wx%h' "$print")), shrunk to $size:"
         echo "  against a $triple px render, shrunk: $(off "$check/triple-down.png" "$check/print-down.png") px off"

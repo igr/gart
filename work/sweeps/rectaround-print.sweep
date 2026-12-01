@@ -1,0 +1,5 @@
+art    = retro.rectaround.RectAroundKt
+module = arts:retro
+out    = output/print/rectaround
+sheet  = off
+size   = 6000

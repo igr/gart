@@ -26,8 +26,10 @@ private val seed = pi("seed", 1)
 private val dropx = pf("dropx", 0.605f, -1f..2f)
 private val dropy = pf("dropy", 0.605f, -1f..2f)
 private val reach = pf("reach", 0.38f, 0f..3f)
+private val size = pi("size", 1024, 256..16384)  // px a side. flip-print.sweep makes it big
 private val out = ps("out", "flip")
 
+private val k = size / 1024f // the frame and the edge-on limit are px at 1024
 private val paper = RetroColors.white01
 private val board = RetroColors.black01
 private val backFill = fillOf(paper)
@@ -35,7 +37,7 @@ private val faceFill = fillOf(RetroColors.red01)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("flip", 1024, 1024)
+    val gart = Gart.of("flip", size, size)
     println(gart)
 
     val g = gart.gartvas()
@@ -67,7 +69,7 @@ private fun draw(c: Canvas, d: Dimension) {
         drawDisc(c, cx, cy, rp, r, turn(age))
     }
 
-    c.drawBorder(d, 40f, paper)
+    c.drawBorder(d, 40f * k, paper)
 }
 
 private const val RISE = 3.2f
@@ -92,6 +94,6 @@ private fun drawDisc(c: Canvas, cx: Float, cy: Float, rp: Float, rr: Float, th: 
     val ct = cos(th)
     val r = if (ct > 0f) rp else rr
     val b = r * abs(ct)
-    if (b < 0.25f) return // on its edge, nothing to see
+    if (b < 0.25f * k) return // on its edge, nothing to see
     c.drawOval(Rect(cx - r, cy - b, cx + r, cy + b), if (ct > 0f) backFill else faceFill)
 }

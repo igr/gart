@@ -52,15 +52,17 @@ private val rnear = pf("rnear", 0.6f)  // dot radius over half a cell, at the sm
 private val rfar = pf("rfar", 1.05f)   // ...and at the big end. over 1 and they overlap
 private val screen = Degrees(pf("screen", 0f))  // halftone screen angle in degrees. 0 is upright like all-circles, 33 is a nice print
 private val ramp = ps("ramp", "diag")  // what the dot size follows: diag = all-circles' diagonal, sun = distance from the sun
+private val size = pi("size", 1024, 256..16384)  // px a side. phases-print.sweep makes it big
 private val out = ps("out", "phases")
 
+private val k = size / 1024f // the frame and the dead-half limit are px at 1024. the dvd stays at 1024, so its 1 there
 private val paper = RetroColors.white01
 private val inkFill = fillOf(RetroColors.black01)
 private val redFill = fillOf(RetroColors.red01)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("phases", 1024, 1024)
+    val gart = Gart.of("phases", size, size)
     println(gart)
 
     val g = gart.gartvas()
@@ -129,7 +131,7 @@ internal fun draw(c: Canvas, d: Dimension, sun: Circle, lit: Paint) {
         if (it.p >= 0f) drawMoon(c, it.ctr, it.r, it.a, it.p, lit) else drawMoon(c, it.ctr, it.r, it.a + Radians.PI, -it.p, lit)
     }
 
-    c.drawBorder(d, 40f, paper)
+    c.drawBorder(d, 40f * k, paper)
 }
 
 // lit fraction p: 1 full, 0.5 half, 0 new. lit side points at angle a
@@ -147,7 +149,7 @@ private fun drawMoon(c: Canvas, ctr: Point, r: Float, a: Angle, p: Float, fill: 
     lit.moveTo(cx, cy - r)
     lit.arcTo(Rect(cx - r, cy - r, cx + r, cy + r), -90f, 180f, false)
     when {
-        e < 0.5f -> lit.lineTo(cx, cy - r) // dead on half, a zero width oval makes skia sulk
+        e < 0.5f * k -> lit.lineTo(cx, cy - r) // dead on half, a zero width oval makes skia sulk
         p > 0.5f -> lit.arcTo(Rect(cx - e, cy - r, cx + e, cy + r), 90f, 180f, false)  // gibbous, bulge away from the sun
         else -> lit.arcTo(Rect(cx - e, cy - r, cx + e, cy + r), 90f, -180f, false)     // crescent, the ellipse eats the half disc
     }

@@ -5,12 +5,14 @@ import dev.oblac.gart.Gart
 import dev.oblac.gart.color.Palette
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.fillOf
 import dev.oblac.gart.gfx.toClosedPath
 import dev.oblac.gart.io.detectHeadlessFlags
 import dev.oblac.gart.io.ensureExtension
 import dev.oblac.gart.io.pf
+import dev.oblac.gart.io.pi
 import dev.oblac.gart.io.ps
 import dev.oblac.gart.math.Complex
 import dev.oblac.gart.math.sqrt
@@ -30,6 +32,7 @@ private val curl = pf("curl", 0.35f, -0.8f..0.8f)  // how far the rim between tw
 private val eyex = pf("eyex", 0.62f, 0.1f..0.9f)   // the hub of the first wheel
 private val eyey = pf("eyey", 0.58f, 0.1f..0.9f)
 private val turn = pf("turn", 0f, -180f..180f)     // the plane turned round that hub
+private val size = pi("size", 1024, 256..16384)  // px a side. limes-print.sweep makes it big
 private val out = ps("out", "limes")
 
 private const val FRAME = 40f / 1024f
@@ -49,12 +52,13 @@ private const val PAPER = 2
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("limes", 1024, 1024)
+    val gart = Gart.of("limes", size, size)
     println(gart)
 
-    val big = gart.supersampled(SS)
+    val ss = gart.fitSupersample(SS)
+    val big = gart.supersampled(ss)
     draw(big.canvas, big.d)
-    val g = big.downsample(SS)
+    val g = big.downsample(ss)
 
     gart.saveImage(g, out.ensureExtension("png"))
     if (!headless) gart.window().showImage(g)

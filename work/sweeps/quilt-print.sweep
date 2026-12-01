@@ -1,0 +1,5 @@
+art    = retro.quilt.QuiltKt
+module = arts:retro
+out    = output/print/quilt
+sheet  = off
+size   = 6000

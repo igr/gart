@@ -4,6 +4,7 @@ import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.drawBorder
 import dev.oblac.gart.gfx.fillOf
@@ -29,6 +30,7 @@ private val suny = pf("suny", 0.58f, -1f..2f)
 private val sunr = pf("sunr", 0.28f, 0f..2f)
 private val n = pi("n", 12, 2..80)        // squares across
 private val rule = ps("rule", "rings")    // rings | star
+private val size = pi("size", 1024, 256..16384)  // px a side. quilt-print and quilt-star-print make it big
 private val out = ps("out", if (rule == "star") "quilt-star" else "quilt")
 
 private const val SS = 3
@@ -40,12 +42,13 @@ private val redFill = fillOf(RetroColors.red01)
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("quilt", 1024, 1024)
+    val gart = Gart.of("quilt", size, size)
     println(gart)
 
-    val big = gart.supersampled(SS)
+    val ss = gart.fitSupersample(SS)
+    val big = gart.supersampled(ss)
     draw(big.canvas, big.d)
-    val g = big.downsample(SS)
+    val g = big.downsample(ss)
 
     gart.saveImage(g, out.ensureExtension("png"))
     if (!headless) gart.window().showImage(g)

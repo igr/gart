@@ -1,0 +1,5 @@
+art    = retro.rotor.RotorKt
+module = arts:retro
+out    = output/print/rotor
+sheet  = off
+size   = 6000

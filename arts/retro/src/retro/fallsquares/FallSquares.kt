@@ -1,40 +1,36 @@
 package retro.fallsquares
 
 import dev.oblac.gart.Dimension
-import dev.oblac.gart.Drawing
 import dev.oblac.gart.Gart
-import dev.oblac.gart.Gartvas
 import dev.oblac.gart.angle.Angle
 import dev.oblac.gart.angle.Degrees
 import dev.oblac.gart.color.Palette
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.gfx.*
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.Paint
 import org.jetbrains.skia.Point
 import org.jetbrains.skia.Rect
 
-fun main() {
-    val gart = Gart.of("fall-squares", 1024, 1024)
+private val size = pi("size", 1024, 256..16384)  // px a side. fall-squares-print.sweep makes it big
+private val out = ps("out", "fall-squares")
+
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("fall-squares", size, size)
     println(gart)
 
-    val w = gart.window()
+    // its all px of the 1024 page, so it draws there and the canvas scales it up to size
     val g = gart.gartvas()
+    g.canvas.scale(size / 1024f, size / 1024f)
+    draw(g.canvas, Dimension(1024, 1024))
 
-    val draw = MyDraw3(g)
-
-    // save image
-    g.draw(draw)
-    gart.saveImage(g)
-
-    w.show(draw)
-    //w.show(draw).hotReload(g)
-}
-
-private class MyDraw3(g: Gartvas) : Drawing(g) {
-    init {
-        draw(g.canvas, g.d)
-    }
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
 }
 
 private val pal = Palette.of(RetroColors.black01, RetroColors.white01)
