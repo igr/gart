@@ -983,6 +983,19 @@ A collection of generative art pieces (ordered by name).
   </tr>
 </table>
 
+## Mimic
+
+<table width="100%">
+  <tr>
+    <td width="33%" align="center">
+      <a href="arts/mimic/glarea.png"><img src="arts/mimic/glarea_thumb.png" alt="Glarea" width="100%"/></a>
+      <br><b>Glarea</b>
+    </td>
+    <td width="33%"></td>
+    <td width="33%"></td>
+  </tr>
+</table>
+
 ## Monet
 
 <table width="100%">
@@ -1825,4 +1838,4 @@ A collection of generative art pieces (ordered by name).
 
 ---
 
-🖼️ **319 works** across **44 collections** — and counting.
+🖼️ **320 works** across **45 collections** — and counting.
