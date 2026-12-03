@@ -1,5 +1,5 @@
 art    = glarea.GlareaKt
-module = work
+module = arts:mimic
 out    = output/glarea_sweep
 par    = 4
 ss     = 2
@@ -12,6 +12,3 @@ bands = 0.08,0.13,0.2
 
 [branch border]
 border = 0,0.05,0.1
-
-[branch colors]
-pal = 0,2,19,139,191,243
