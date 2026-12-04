@@ -1,0 +1,9 @@
+art    = lines.ordo.OrdoKt
+module = arts:lines
+out    = output/ordo_sweep
+par    = 6
+ss     = 2
+
+# 2^k threads, k shuffles
+[branch deck]
+k = 4:9
