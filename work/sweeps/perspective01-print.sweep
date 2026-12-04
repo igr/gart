@@ -1,0 +1,5 @@
+art    = perspect.PerspectiveCityKt
+module = arts:skyscraper
+out    = output/print/perspective01
+sheet  = off
+size   = 6000
