@@ -20,6 +20,7 @@ import dev.oblac.gart.util.parallelForRows
 import org.jetbrains.skia.Color4f
 import kotlin.math.hypot
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /*
@@ -45,8 +46,9 @@ import kotlin.random.Random
  * around it. This time, all levels up to that higher level cover each pixel fully. A second pass
  * closes a hole that is inside another hole
  */
-private const val W = 1200
-private const val H = 1200
+private val W = pi("size", 1200, 256..16384) // px a side. ocellus-print.sweep makes it big
+private val H = W
+private val K = W / 1200f // px numbers below are for a 1200 page
 private const val LEVELS = 13
 private val SEED = pi("seed", 20)
 private val OUT = ps("out", "ocellus")
@@ -164,8 +166,8 @@ private class Field(val eyes: List<Eye>, inks: Palette) {
             val dx = px - eyes[i].x
             val dy = py - eyes[i].y
             d[i] = length(dx, dy)
-            ux[i] = divOrZero(dx, d[i], 1e-3f)
-            uy[i] = divOrZero(dy, d[i], 1e-3f)
+            ux[i] = divOrZero(dx, d[i], 1e-3f * K)
+            uy[i] = divOrZero(dy, d[i], 1e-3f * K)
         }
     }
 
@@ -210,8 +212,8 @@ private fun paint(eyes: List<Eye>, inks: Palette, m: Gartmap): IntArray {
 
 // specks
 
-private const val SPECK = 400
-private const val RIM = 4
+private val SPECK = 400 * K * K
+private val RIM = (4 * K).roundToInt()
 
 // one patch of a single level.. around is the level all round it, -1 if two levels or the page edge touch it
 private class Patch(val size: Int, val around: Int)

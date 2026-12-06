@@ -1,0 +1,13 @@
+art    = ocellus.OcellusKt
+module = arts:bubbles
+out    = output/print/ocellus-050
+sheet  = off
+pal    = 5
+seed   = 14
+count  = 12
+core   = 0.06
+band   = 0.009
+grow   = 3
+fuse   = 1.2
+pool   = 5
+size   = 6000
