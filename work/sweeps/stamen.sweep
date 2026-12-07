@@ -1,0 +1,20 @@
+art    = lines.stamen.StamenKt
+module = arts:lines
+out    = output/stamen_sweep
+par    = 6
+ss     = 2
+
+[branch cast]
+seed = 1:16
+
+[branch medium]
+bend = 0.08,0.13,0.2
+lump = 70,120,200
+
+[branch rays]
+rays = 900,1600,2600,4500,7000
+
+# where the source is, px
+[branch sun]
+sunx = 330,512,700
+suny = 330,690
