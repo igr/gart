@@ -1,0 +1,5 @@
+art    = calamus.CalamusKt
+module = arts:flowforce
+out    = output/print/calamus
+sheet  = off
+size   = 10182
