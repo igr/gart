@@ -1,7 +1,6 @@
 package dev.oblac.gart.brush
 
 import dev.oblac.gart.math.lerp
-import org.jetbrains.skia.Rect
 import kotlin.math.min
 
 /**
@@ -102,13 +101,11 @@ object Brushes {
      * size 1. The ink pools a little where the pen lands and lifts.
      *
      * The stamp is a thin bar, so the stamps sit at most half the [hair] apart, or a stroke
-     * across the nib breaks into stripes.
+     * across the nib breaks into stripes. Light pressure thins the bar and breaks it all the
+     * same: set [merge] for a page big enough to show that, see [Tip.Nib].
      */
-    fun nib(width: Float = 4f, hair: Float = 0.5f, angle: Float = 40f) = Brush(
-        tip = Tip.Custom(Rotate.NONE) { c, p ->
-            c.rotate(-angle)
-            c.drawRect(Rect.makeLTRB(-0.5f, -hair / width / 2f, 0.5f, hair / width / 2f), p)
-        },
+    fun nib(width: Float = 4f, hair: Float = 0.5f, angle: Float = 40f, merge: Boolean = false) = Brush(
+        tip = Tip.Nib(angle, hair, merge),
         weight = width, scatter = 0f, opacity = 1f, spacing = min(0.5f, hair / 2f),
         pressure = Pressure.Bell(ends = 1.3f),
     )

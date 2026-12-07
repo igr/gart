@@ -44,7 +44,15 @@ data class Paper(
     val felt: Fibres? = Fibres(0.32f, 0.013f, 0.014f, 901f),
     val fibre: Float = 0.5f,
     val tooth: Float = 0.42f,
-)
+) {
+    /**
+     * The same sheet for a page [k] times bigger: the fibres and the felt grow with the page.
+     * The tooth stays one px, it is the grain of the output itself.
+     */
+    fun scaled(k: Float) = copy(laid = laid.scaled(k), chain = chain.scaled(k), felt = felt?.scaled(k))
+}
+
+private fun Fibres.scaled(k: Float) = copy(freqX = freqX / k, freqY = freqY / k)
 
 /**
  * A [Paper] cut for one seed, sampled per pixel.

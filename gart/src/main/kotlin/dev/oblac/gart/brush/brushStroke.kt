@@ -4,10 +4,13 @@ import dev.oblac.gart.color.alphaf
 import dev.oblac.gart.gfx.Line
 import dev.oblac.gart.gfx.paint
 import dev.oblac.gart.gfx.pathOf
+import dev.oblac.gart.gfx.toClosedPath
+import dev.oblac.gart.math.lerp
 import dev.oblac.gart.math.TAUf
 import dev.oblac.gart.math.length
 import dev.oblac.gart.math.rndGaussian
 import dev.oblac.gart.math.rndf
+import dev.oblac.gart.vector.Vec2
 import org.jetbrains.skia.BlendMode
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.ColorFilter
@@ -16,6 +19,7 @@ import org.jetbrains.skia.PathMeasure
 import org.jetbrains.skia.Point
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.SamplingMode
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -129,7 +133,7 @@ class BrushDabber(
 
     fun dab(x: Float, y: Float, pressure: Float = 1f, angle: Float = 0f) {
         if (pressure <= 0f) return
-        stamper.stamp(x, y, cos(angle), sin(angle), pressure, opacity)
+        stamper.stamp(x, y, cos(angle), sin(angle), pressure, opacity, step = 0f)
     }
 }
 
@@ -151,9 +155,11 @@ private class BrushStroker(
 
     fun stroke(path: Path) {
         val m = PathMeasure(path, false)
+        stamper.open(path.bounds)
         try {
             do contour(m) while (m.nextContour())
         } finally {
+            stamper.close()
             m.close()
         }
     }
@@ -165,6 +171,7 @@ private class BrushStroker(
         val steps = max(1, (length / step).roundToInt())
         val pressureAt = brush.pressure.along(rnd, length)
         val opacity = stamper.rollOpacity()
+        stamper.land()
         var offX = 0f
         var offY = 0f
         for (i in 0 until steps) {
@@ -196,7 +203,7 @@ private class BrushStroker(
             var p = pressureAt(s)
             if (modulate != null) p *= modulate(s / length)
             if (p <= 0f) continue
-            stamper.stamp(x, y, dx, dy, p, opacity)
+            stamper.stamp(x, y, dx, dy, p, opacity, step)
         }
     }
 }
@@ -227,16 +234,36 @@ private class Stamper(
         }
     }
 
+    // a merged nib: the stamps of one stroke add up in a layer of their own. PLUS makes two stamps
+    // that touch join with no seam. the layer holds alpha only (a sum of ink colour would go past
+    // the ink and turn white), it gets the ink when it lands on the page with the blend of the brush
+    private val merging = (brush.tip as? Tip.Nib)?.merge == true
+    private val sumPaint = paint().apply { blendMode = BlendMode.PLUS }
+    private val layerPaint = paint().apply {
+        blendMode = blend
+        colorFilter = ColorFilter.makeBlend(rgb or (0xFF shl 24), BlendMode.SRC_IN)
+    }
+
+    fun open(bounds: Rect) {
+        if (merging) c.saveLayer(bounds.inflate(brush.weight * size * 2f), layerPaint)
+    }
+
+    fun close() {
+        if (merging) c.restore()
+    }
+
     // the whole stroke (or run of dabs) a touch lighter or darker than the one before
     fun rollOpacity(): Float = (brush.opacity * (1f + rnd.rndGaussian(0f, 0.03f))).coerceIn(0f, 1f)
 
-    fun stamp(x: Float, y: Float, dx: Float, dy: Float, p: Float, opacity: Float) {
+    // step is the distance to the next stamp of the stroke, 0 for a lone dab
+    fun stamp(x: Float, y: Float, dx: Float, dy: Float, p: Float, opacity: Float, step: Float) {
         when (val tip = brush.tip) {
             Tip.Dots -> dots(x, y, dx, dy, p, opacity)
             is Tip.Spray -> spray(tip, x, y, p, opacity)
             Tip.Marker -> marker(x, y, p, opacity)
             is Tip.Image -> image(tip, x, y, dx, dy, p, opacity)
             is Tip.Custom -> custom(tip, x, y, dx, dy, p, opacity)
+            is Tip.Nib -> nib(tip, x, y, dx, dy, p, opacity, step)
         }
     }
 
@@ -318,6 +345,67 @@ private class Stamper(
         c.restore()
     }
 
+    private fun nib(tip: Tip.Nib, x: Float, y: Float, dx: Float, dy: Float, p: Float, opacity: Float, step: Float) {
+        val vib = size * brush.scatter
+        val cx = x + vib * rnd.rndf(-1f, 1f)
+        val cy = y + vib * rnd.rndf(-1f, 1f)
+        val ext = brush.weight * size * p
+        val jitter = rnd.rndf(0.9f, 1.1f)
+        val a = opacity * max(0.8f, p)
+        if (merging && step > 0f) {
+            joinedNib(tip, cx, cy, dx, dy, ext, tip.hair * size * p, a, step)
+            return
+        }
+        val half = tip.hair / brush.weight / 2f // in units of the bar length
+        paint.color = withAlpha(a * jitter)
+        c.save()
+        c.translate(cx, cy)
+        c.scale(ext, ext)
+        c.rotate(-tip.angle)
+        c.drawRect(Rect.makeLTRB(-0.5f, -half, 0.5f, half), paint)
+        c.restore()
+    }
+
+    // the corners of the bar at the stamp before this one, null when the nib has just landed
+    private var barBefore: List<Point>? = null
+
+    fun land() {
+        barBefore = null
+    }
+
+    // the band from the bar before to this bar, so two stamps share an edge and the side of the
+    // stroke is one line. no jitter: on a page this big it would show as a stripe per stamp
+    private fun joinedNib(tip: Tip.Nib, cx: Float, cy: Float, dx: Float, dy: Float, long: Float, thick: Float, a: Float, step: Float) {
+        val rad = Math.toRadians(tip.angle.toDouble())
+        val u = Vec2(cos(rad).toFloat(), -sin(rad).toFloat()) // along the bar
+        val n = Vec2(-u.y, u.x) // across it
+        val before = barBefore
+
+        // how many stamps lie on one spot. under 1 they leave a comb, under 2 stripes, and the
+        // band gets the mean tone of those
+        // (at the landing there is no bar before, so the step says where the next one will be)
+        val pitch = if (before == null) step * abs(dx * n.x + dy * n.y)
+        else abs((cx - (before[0].x + before[2].x) / 2f) * n.x + (cy - (before[0].y + before[2].y) / 2f) * n.y)
+        val layers = if (pitch > 0f) thick / pitch else Float.MAX_VALUE
+        val twice = 1f - (1f - a) * (1f - a)
+        val tone = if (layers < 1f) a * layers else lerp(a, twice, (layers - 1f).coerceAtMost(1f))
+
+        // a thick bar under a band of that tone would show again as stripes, so the bar is a line
+        // up to 2 layers. past that all is solid and it grows to its own thickness, which is what
+        // is left of the stroke where it runs along the nib
+        val l = long / 2f
+        val h = thick / 2f * (layers - 2f).coerceIn(0f, 1f)
+        val bar = listOf(
+            Point(cx + u.x * l + n.x * h, cy + u.y * l + n.y * h),
+            Point(cx - u.x * l + n.x * h, cy - u.y * l + n.y * h),
+            Point(cx - u.x * l - n.x * h, cy - u.y * l - n.y * h),
+            Point(cx + u.x * l - n.x * h, cy + u.y * l - n.y * h),
+        )
+        barBefore = bar
+        sumPaint.color = (tone.coerceIn(0f, 1f) * inkAlpha * 255f + 0.5f).toInt() shl 24
+        convexHull(if (before == null) bar else before + bar).toClosedPath().use { c.drawPath(it, sumPaint) }
+    }
+
     private fun rotation(rotate: Rotate, dx: Float, dy: Float): Float = when (rotate) {
         Rotate.NONE -> 0f
         Rotate.NATURAL -> atan2(dy, dx)
@@ -337,4 +425,19 @@ private class Stamper(
 
     private fun withAlpha(a: Float): Int =
         ((a.coerceIn(0f, 1f) * inkAlpha * 255f + 0.5f).toInt() shl 24) or rgb
+}
+
+// monotone chain, counter-clockwise, no point twice
+private fun convexHull(points: List<Point>): List<Point> {
+    val sorted = points.sortedWith(compareBy<Point> { it.x }.thenBy { it.y })
+    fun turn(o: Point, a: Point, b: Point) = (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+    fun half(run: List<Point>): List<Point> {
+        val out = ArrayList<Point>()
+        for (p in run) {
+            while (out.size >= 2 && turn(out[out.size - 2], out[out.size - 1], p) <= 0f) out.removeAt(out.size - 1)
+            out += p
+        }
+        return out.dropLast(1)
+    }
+    return half(sorted) + half(sorted.reversed())
 }

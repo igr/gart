@@ -80,6 +80,18 @@ sealed interface Tip {
      * that already carries the stroke colour and this stamp's alpha.
      */
     class Custom(val rotate: Rotate = Rotate.NATURAL, val draw: (Canvas, Paint) -> Unit) : Tip
+
+    /**
+     * A flat bar, `weight` long and [hair] px thick (at size 1, full pressure), held at [angle]
+     * degrees from the x axis, up to the right. It never turns with the stroke.
+     *
+     * Light pressure makes the bar thinner than the step between two stamps. The stamps then
+     * leave a comb. On a small page the comb is finer than a px and reads as a grey. On a big
+     * page it shows. With [merge], each stamp of a stroke is the band from the bar before to its
+     * own bar, fainter where the bar is thinner than the step. The stamps join, the tone stays
+     * the same, and the stamps have no alpha jitter.
+     */
+    class Nib(val angle: Float, val hair: Float, val merge: Boolean = false) : Tip
 }
 
 /** How an image or custom tip is turned at each stamp. */

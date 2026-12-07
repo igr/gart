@@ -47,6 +47,27 @@ class NibTest {
         assertTrue(along in 1..3, "along the nib: $along px")
     }
 
+    // the px down the middle of a stroke that runs down the page, under a light hand
+    private fun inkAlong(merge: Boolean): List<Int> {
+        val g = Gartvas(Dimension(n, n))
+        g.canvas.clear(Color.WHITE)
+        g.canvas.scale(6f, 6f)
+        val light = Brushes.nib(width = 8f, hair = 1f, angle = 0f, merge = merge).copy(pressure = Pressure.Curve { 0.2f })
+        g.canvas.drawBrush(PathBuilder().moveTo(10f, 3f).lineTo(10f, 17f).detach(), light, Color.BLACK, 1f, Random(1))
+        val px = Gartmap(g).use { it.pixels.copyOf() }
+        return (30 until 90).map { px[it * n + n / 2] and 0xFF }
+    }
+
+    @Test
+    fun aLightStrokeOnABigPageIsACombAndMergeMakesItOneTone() {
+        val comb = inkAlong(merge = false)
+        assertTrue(comb.max() - comb.min() > 100, "comb: ${comb.min()}..${comb.max()}")
+        val merged = inkAlong(merge = true)
+        assertTrue(merged.max() - merged.min() < 8, "merged: ${merged.min()}..${merged.max()}")
+        // same ink on the page: the mean tone stays
+        assertTrue(kotlin.math.abs(comb.average() - merged.average()) < 12.0, "${comb.average()} vs ${merged.average()}")
+    }
+
     @Test
     fun theNibIsAStockBrush() {
         assertTrue("nib" in Brushes.all)
