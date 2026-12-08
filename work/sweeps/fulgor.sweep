@@ -1,5 +1,5 @@
 art    = fulgor.FulgorKt
-module = work
+module = arts:alien
 out    = output/fulgor_sweep
 par    = 6
 
@@ -17,3 +17,7 @@ xh    = 50,70,100
 [branch glass]
 tube = 7,11,18
 glow = 0.4,1,2
+
+[branch wear]
+gap  = 0,5,9
+dead = 0,1,2
