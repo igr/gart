@@ -444,7 +444,7 @@ private fun dust(c: Canvas, p: Paint, rng: Random, o: Node, tint: Tint) {
 
     val nh = (DENS * o.v * o.sp * HOT * hot(r, phi) + rng.nextFloat()).toInt()
     val gap = o.w / dqdr(r)
-    val side = Vec2(-o.along.y, o.along.x)
+    val side = o.along.perpendicular()
     for (i in 0 until n + nh) {
         val a = (rng.nextFloat() - 0.5f) * o.sp
         val b = if (i < n) (rng.nextFloat() + rng.nextFloat() - 1f) * across

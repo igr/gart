@@ -1,5 +1,6 @@
 package dev.oblac.gart.color
 
+import dev.oblac.gart.vector.Vec3
 import org.junit.jupiter.api.Test
 import kotlin.math.ln
 import kotlin.math.pow
@@ -44,6 +45,13 @@ class ToneTest {
     @Test
     fun rgbWalksEachChannelOnItsOwn() {
         assertEquals(0xFF00FFBA.toInt(), InkRamp(0xFF000000.toInt(), 0xFFFFFFFF.toInt()).rgb(0f, 1f, 0.5f))
+    }
+
+    @Test
+    fun toneCurveRgbWalksEachChannelOnItsOwn() {
+        // 1 - e^(-1) = 0.632 -> 161, no light is black, a lot of light is white
+        assertEquals(0xFFA100FF.toInt(), ToneCurve(1f).rgb(Vec3(1f, 0f, 50f)))
+        assertEquals(0xFF000000.toInt(), ToneCurve(2.2f, 1f / 2.2f).rgb(linearOf(0x00000000)))
     }
 
     @Test

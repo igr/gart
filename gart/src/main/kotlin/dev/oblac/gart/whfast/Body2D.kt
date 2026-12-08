@@ -88,7 +88,7 @@ data class Body2D(
             val speed = sqrt(G * centralMass / r)
             // Velocity perpendicular to position vector
             val direction = if (prograde) 1f else -1f
-            val velocity = Vec2(-position.y, position.x).normalize() * speed * direction
+            val velocity = position.perpendicular().normalize() * speed * direction
             return Body2D(position, velocity, mass, name)
         }
     }

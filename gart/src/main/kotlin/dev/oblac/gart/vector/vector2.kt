@@ -50,6 +50,13 @@ data class Vec2(val x: Float, val y: Float) {
     }
 
     /**
+     * This vector after a quarter turn, `(-y, x)`. It has the same length. The turn goes from
+     * +x to +y: clockwise on screen, where y points down. It is the same as `rotate(PI / 2)`,
+     * but exact.
+     */
+    fun perpendicular() = Vec2(-y, x)
+
+    /**
      * Returns the signed angle in radians from this vector to [other], in `(-PI, PI]`.
      * Rotating this vector by the result aligns it with the direction of [other].
      */
@@ -66,6 +73,11 @@ data class Vec2(val x: Float, val y: Float) {
         fun of(angle: Angle): Vec2 {
             return Vec2(cosf(angle), sinf(angle))
         }
+
+        /**
+         * The unit vector at the angle [radians].
+         */
+        fun of(radians: Float) = Vec2(cos(radians), sin(radians))
     }
 }
 

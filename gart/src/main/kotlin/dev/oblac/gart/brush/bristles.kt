@@ -58,7 +58,7 @@ class Spine(val points: List<SpinePoint>, val step: Float) {
                     val at = m.getPosition(s) ?: error("no position at $s")
                     val tan = m.getTangent(s) ?: error("no tangent at $s")
                     val dir = Vec2(tan.x, tan.y).normalize()
-                    SpinePoint(at, Vec2(-dir.y, dir.x), s, half(s / length))
+                    SpinePoint(at, dir.perpendicular(), s, half(s / length))
                 }
                 return Spine(points, step)
             } finally {

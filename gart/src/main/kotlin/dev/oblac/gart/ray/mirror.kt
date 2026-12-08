@@ -4,7 +4,6 @@ import dev.oblac.gart.gfx.DLine
 import dev.oblac.gart.gfx.Line
 import dev.oblac.gart.gfx.intersectionOf
 import dev.oblac.gart.gfx.vecTo
-import dev.oblac.gart.vector.Vec2
 import org.jetbrains.skia.Path
 import org.jetbrains.skia.PathBuilder
 import org.jetbrains.skia.Point
@@ -27,7 +26,7 @@ data class Mirror(
 
         // Calculate mirror normal vector (perpendicular to mirror line)
         val mirrorVector = line.a.vecTo(line.b).normalize()
-        val normalVector = Vec2(-mirrorVector.y, mirrorVector.x) // Perpendicular to mirror
+        val normalVector = mirrorVector.perpendicular()
 
         // Get incident ray direction (normalized)
         val incidentDirection = ray.dline.dvec.normalize()

@@ -13,6 +13,15 @@ import kotlin.math.pow
  */
 class ToneCurve(val exposure: Float, val gamma: Float = 1f) {
     operator fun invoke(l: Float): Float = (1f - exp(-exposure * l)).pow(gamma)
+
+    /**
+     * The color of a [light] with linear r, g, b in `x`, `y`, `z`. Each channel goes through the
+     * curve on its own, then they are packed with alpha 255. With a gamma of `1 / 2.2` this is
+     * the way back from [linearOf].
+     */
+    fun rgb(light: Vec3): Int = rgb(level(light.x), level(light.y), level(light.z))
+
+    private fun level(l: Float): Int = (this(l) * 255f + 0.5f).toInt().coerceIn(0, 255)
 }
 
 // one channel in linear light, gamma 2.2
