@@ -1,7 +1,5 @@
 package dev.oblac.gart.color
 
-import dev.oblac.gart.color.space.MutableColor4f
-import kotlin.math.pow
 
 /**
  * A tint: linear r, g, b at luminance 1. It keeps only the hue and the saturation of a colour.
@@ -37,9 +35,8 @@ data class Tint(val r: Float, val g: Float, val b: Float) {
  * Greys and black give exactly [Tint.NEUTRAL]. The alpha of [color] does not count.
  */
 fun tintOf(color: Int): Tint {
-    fun lin(shift: Int) = (((color shr shift) and 255) / 255f).pow(2.2f)
-    val v = MutableColor4f(lin(16), lin(8), lin(0))
-    if (v.r == v.g && v.g == v.b) return Tint.NEUTRAL // exactly 1, so a grey light changes no bits
-    val y = 0.2126f * v.r + 0.7152f * v.g + 0.0722f * v.b
-    return Tint(v.r / y, v.g / y, v.b / y)
+    val v = linearOf(color)
+    if (v.x == v.y && v.y == v.z) return Tint.NEUTRAL // exactly 1, so a grey light changes no bits
+    val y = 0.2126f * v.x + 0.7152f * v.y + 0.0722f * v.z
+    return Tint(v.x / y, v.y / y, v.z / y)
 }

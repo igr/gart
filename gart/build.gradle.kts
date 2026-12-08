@@ -22,11 +22,12 @@ val targetArch = when (osArch) {
     else -> error("Unsupported arch: $osArch")
 }
 
-val version = "0.157.0"
+val version = "0.158.0"
 val target = "${targetOs}-${targetArch}"
 
 dependencies {
     api("org.jetbrains.skiko:skiko-awt-runtime-$target:$version")
+    api("org.jetbrains.skiko:skiko-platform-awt-runtime-$target:$version")
     api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
 
     api("org.bytedeco:ffmpeg-platform:7.1.1-1.5.12")

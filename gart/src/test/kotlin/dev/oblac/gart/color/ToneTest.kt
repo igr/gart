@@ -2,6 +2,7 @@ package dev.oblac.gart.color
 
 import org.junit.jupiter.api.Test
 import kotlin.math.ln
+import kotlin.math.pow
 import kotlin.test.assertEquals
 
 class ToneTest {
@@ -43,6 +44,14 @@ class ToneTest {
     @Test
     fun rgbWalksEachChannelOnItsOwn() {
         assertEquals(0xFF00FFBA.toInt(), InkRamp(0xFF000000.toInt(), 0xFFFFFFFF.toInt()).rgb(0f, 1f, 0.5f))
+    }
+
+    @Test
+    fun linearOfGoesToLinearLight() {
+        val v = linearOf(0x80FF8000.toInt())
+        assertEquals(1f, v.x)
+        assertEquals((128 / 255f).pow(2.2f), v.y)
+        assertEquals(0f, v.z)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package dev.oblac.gart.color
 
+import dev.oblac.gart.vector.Vec3
 import kotlin.math.exp
 import kotlin.math.pow
 
@@ -16,6 +17,12 @@ class ToneCurve(val exposure: Float, val gamma: Float = 1f) {
 
 // one channel in linear light, gamma 2.2
 private val LINEAR = FloatArray(256) { (it / 255f).pow(2.2f) }
+
+/**
+ * The r, g, b of a packed ARGB [color] in linear light (gamma 2.2), each in `0..1`.
+ * Do light math on this: multiply by a light, add, mix. The alpha of [color] does not count.
+ */
+fun linearOf(color: Int): Vec3 = Vec3(LINEAR[red(color)], LINEAR[green(color)], LINEAR[blue(color)])
 
 /**
  * Mixes two colors in linear light (gamma 2.2), the way printed dots mix from a step back.
