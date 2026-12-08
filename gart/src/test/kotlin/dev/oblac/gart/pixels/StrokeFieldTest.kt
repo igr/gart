@@ -53,6 +53,15 @@ class StrokeFieldTest {
     }
 
     @Test
+    fun `along is the length from the start of the stroke`() {
+        val f = StrokeField(w, h)
+        f.add(listOf(Point(10f, 10f), Point(40f, 10f), Point(40f, 40f)), 6f)
+        assertEquals(10.5f, f.along[10 * w + 20], 1e-4f)
+        assertEquals(30f + 15.5f, f.along[25 * w + 40], 1e-4f) // 30 px of the first segment, then down
+        assertEquals(0f, f.along[10 * w + 8]) // before the start it stays at the start
+    }
+
+    @Test
     fun `a path of straight lines gives the same field as its points`() {
         val line = listOf(Point(8f, 8f), Point(40f, 12f), Point(52f, 40f))
         val a = StrokeField(w, h)
@@ -61,6 +70,7 @@ class StrokeFieldTest {
         b.add(line.toPath(), 5f)
         assertTrue(a.stroke.contentEquals(b.stroke))
         assertTrue(a.part.contentEquals(b.part))
+        assertTrue(a.along.contentEquals(b.along))
         assertTrue(a.across.contentEquals(b.across))
         assertTrue(a.cover.contentEquals(b.cover))
     }

@@ -12,6 +12,7 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sign
+import kotlin.math.sqrt
 
 /**
  * Strokes as per-pixel data, for a piece that shades its strokes itself: a tube, a rope, a ribbon.
@@ -21,6 +22,7 @@ import kotlin.math.sign
  *
  * - [stroke] is the index of the stroke on top, in the order of the [add] calls. -1 is no stroke.
  * - [part] is the index of the line segment of that stroke.
+ * - [along] is the place along the stroke: the length from its start, in px.
  * - [across] is the place across the width: 0 on the centre line, -1 and 1 on the two edges.
  * - [cover] is the share of the pixel that the stroke covers, `0..1`. It is the anti-aliased edge.
  *
@@ -31,6 +33,7 @@ class StrokeField(val w: Int, val h: Int, private val joint: Int = 8) {
 
     val stroke = IntArray(w * h) { -1 }
     val part = IntArray(w * h)
+    val along = FloatArray(w * h)
     val across = FloatArray(w * h)
     val cover = FloatArray(w * h)
 
@@ -70,12 +73,14 @@ class StrokeField(val w: Int, val h: Int, private val joint: Int = 8) {
     fun add(line: List<Point>, width: Float): Int {
         val s = strokes++
         val r = width / 2f
+        var done = 0f // the length of the segments before this one
         for (i in 0 until line.size - 1) {
             val a = line[i]
             val b = line[i + 1]
             val dx = b.x - a.x
             val dy = b.y - a.y
             val len2 = dx * dx + dy * dy
+            val len = sqrt(len2)
             val x0 = max(0, floor(min(a.x, b.x) - r - 1f).toInt())
             val x1 = min(w - 1, ceil(max(a.x, b.x) + r + 1f).toInt())
             val y0 = max(0, floor(min(a.y, b.y) - r - 1f).toInt())
@@ -99,7 +104,9 @@ class StrokeField(val w: Int, val h: Int, private val joint: Int = 8) {
                 }
                 stroke[p] = s
                 part[p] = i
+                along[p] = done + t * len
             }
+            done += len
         }
         return s
     }
