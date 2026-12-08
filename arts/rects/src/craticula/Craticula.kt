@@ -42,8 +42,10 @@ import kotlin.math.sqrt
  * A scrap is always convex which is what makes the rounding one rule with no special cases.
  */
 
+// the page the drawing thinks in. the real canvas is size px, main scales onto it
 private const val W = 1024
 private const val H = 1024
+private val size = pi("size", 1024, 256..16384)  // px a side. craticula-print.sweep makes it big
 private val SEED = pi("seed", 4)
 private val OUT = ps("out", "craticula")
 
@@ -191,7 +193,23 @@ private fun inset(raw: List<Point>, d: Float): List<Point>? {
         val t = e.cross(dir[i]) / den
         out += at[j].offset(dir[j] * t)
     }
+    // a short edge can run out of room before the rest does. then it comes back pointing the
+    // other way and the tip crosses itself, so those get cut instead
+    val flipped = (0 until n).any { out[it].vecTo(out[(it + 1) % n]).dot(dir[it]) < 0f }
+    if (flipped) return cut(poly, dir, at)
     return if (signedArea(out) > 1f) out else null // it ate itself
+}
+
+// the same inset as a cut: keep what is inside of every moved edge. a dead edge just drops out
+private fun cut(poly: List<Point>, dir: List<Vec2>, at: List<Point>): List<Point>? {
+    var p = poly
+    for (i in dir.indices) {
+        val u = dir[i]
+        val a = at[i]
+        p = half(p) { (it.y - a.y) * u.x - (it.x - a.x) * u.y }
+    }
+    val q = tidy(p)
+    return if (q.size >= 3 && signedArea(q) > 1f) q else null
 }
 
 // Corners off with a circular arc
@@ -257,10 +275,11 @@ private fun Canvas.tile(s: Scrap): Boolean {
 }
 
 fun main(args: Array<String>) {
-    val gart = Gart.of("craticula", W, H)
+    val gart = Gart.of("craticula", size, size)
     val sw = Stopwatch()
     val g = gart.gartvas()
     g.canvas.clear(PAGE)
+    g.canvas.scale(size / W.toFloat(), size / H.toFloat())
     val all = scraps()
     val drawn = all.count { g.canvas.tile(it) }
     gart.saveImage(g, OUT.ensureExtension())
