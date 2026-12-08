@@ -1,0 +1,5 @@
+art    = craticula.CraticulaKt
+module = arts:rects
+out    = output/print/craticula
+sheet  = off
+size   = 6000
