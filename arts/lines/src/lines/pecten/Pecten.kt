@@ -254,7 +254,7 @@ private fun dash(p: Point, tan: Vec2, top: FloatArray, bot: FloatArray, ink: Int
     val w = WIDE * PITCH * rnd.between(0.9f, 1.1f)
 
     val c = p.offset(tan * slide)
-    val normal = Vec2(-tan.y, tan.x)
+    val normal = tan.perpendicular()
     val lean = LEAN * SimplexNoise.noise(c.x / (0.4f * W) + NZ + 31f, c.y / (0.4f * W) + NZ)
     val dir = (normal * (1f - CLEAVE) + Vec2(0f, CLEAVE)).normalize().rotate(lean + tilt)
     val t0 = meet(c, dir, top)

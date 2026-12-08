@@ -71,7 +71,7 @@ private val starInk = Palette(0xFFFFEEDD, 0xFFDCE4FF)
 private val nz = noiseOffset(SEED.toLong()) * 100f
 private val dist = hypot(earth.x - voyager.x, earth.y - voyager.y)
 private val home = atan2(earth.y - voyager.y, earth.x - voyager.x)
-private val way = Vec2(cos(home), sin(home)) // the straight way home
+private val way = Vec2.of(home) // the straight way home
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)

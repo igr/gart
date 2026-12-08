@@ -17,8 +17,6 @@ import dev.oblac.gart.util.Stopwatch
 import dev.oblac.gart.vector.Vec2
 import org.jetbrains.skia.Point
 import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /*
  * stamen - a few thousand rays leave one point. the page is a lumpy medium, and every lump
@@ -56,10 +54,10 @@ private fun ray(from: Point, heading: Float): List<Point> {
     var a = heading
     return List(STEPS) {
         val here = p
-        val side = Vec2(-sin(a), cos(a))
+        val side = Vec2.of(a).perpendicular()
         val slope = (medium(p.offset(side)) - medium(p.offset(side * -1f))) / 2f
         a += BEND * slope * DS
-        p = p.offset(Vec2(cos(a), sin(a)) * DS)
+        p = p.offset(Vec2.of(a) * DS)
         here
     }
 }

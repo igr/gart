@@ -378,7 +378,7 @@ private class Stamper(
     private fun joinedNib(tip: Tip.Nib, cx: Float, cy: Float, dx: Float, dy: Float, long: Float, thick: Float, a: Float, step: Float) {
         val rad = Math.toRadians(tip.angle.toDouble())
         val u = Vec2(cos(rad).toFloat(), -sin(rad).toFloat()) // along the bar
-        val n = Vec2(-u.y, u.x) // across it
+        val n = u.perpendicular() // across it
         val before = barBefore
 
         // how many stamps lie on one spot. under 1 they leave a comb, under 2 stripes, and the

@@ -241,7 +241,7 @@ private fun noise(x: Float, y: Float) = SimplexNoise.noise(x, y)
 private val NZ = noiseOffset(SEED.toLong())
 
 // three fiber directions, about 60 deg apart
-private val FIBERS = List(3) { Vec2(cos(0.5f + it * 1.05f), sin(0.5f + it * 1.05f)) }
+private val FIBERS = List(3) { Vec2.of(0.5f + it * 1.05f) }
 
 // the pulp under the seal: fibers in all directions, pores and the tooth. the laid lines of the sheet
 // made the print look like canvas, so the paste does not use them

@@ -299,7 +299,7 @@ private class Net {
         val n = SimplexNoise.noise(x * FIELD_S + NZOFF, y * FIELD_S)
         val m = SimplexNoise.noise(x * FIELD_S2 + 91f, y * FIELD_S2 + 13f)
         val theta = (0.5f + 0.5f * (0.7f * n + 0.3f * m)) * PIf
-        return Vec2(cos(theta), sin(theta))
+        return Vec2.of(theta)
     }
 
     /** momentum + coherent curl + a last-moment bend to meet a nearby old crack square-on (the T-junction). */
