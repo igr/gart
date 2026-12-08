@@ -1,12 +1,14 @@
 package dev.oblac.gart.gfx
 
 import dev.oblac.gart.Dimension
+import dev.oblac.gart.angle.Radians
 import dev.oblac.gart.math.dist
 import dev.oblac.gart.math.distSquared
 import dev.oblac.gart.math.rndf
 import dev.oblac.gart.vector.Vec2
 import org.jetbrains.skia.Point
 import org.jetbrains.skia.Rect
+import kotlin.math.atan2
 
 fun Point.isInside(dimension: Dimension) =
     ((x >= 0f) && (x < dimension.w)) && ((y >= 0f) && (y < dimension.h))
@@ -25,6 +27,12 @@ fun Point.offset(vec: Vec2) = this.offset(vec.x, vec.y)
  * Returns the vector from this point to [p].
  */
 fun Point.vecTo(p: Point): Vec2 = Vec2(p.x - x, p.y - y)
+
+/**
+ * Returns the direction from this point to [p], as an angle from the positive x-axis.
+ * It is in `-PI..PI`. On screen, where y goes down, a positive angle turns clockwise.
+ */
+fun Point.angleTo(p: Point): Radians = Radians(atan2(p.y - y, p.x - x))
 
 fun Point.fromCenter(d: Dimension, fl: Float = 1f): Point {
     val x = d.cx + x * fl

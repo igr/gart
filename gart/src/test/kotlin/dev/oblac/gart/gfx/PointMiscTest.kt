@@ -1,5 +1,6 @@
 package dev.oblac.gart.gfx
 
+import dev.oblac.gart.math.PIf
 import dev.oblac.gart.vector.Vec2
 import org.jetbrains.skia.Point
 import org.junit.jupiter.api.Test
@@ -26,5 +27,14 @@ class PointMiscTest {
         val p = a.offset(a.vecTo(b))
         assertEquals(b.x, p.x)
         assertEquals(b.y, p.y)
+    }
+
+    @Test
+    fun angleToIsTheDirectionFromThisPointToTheOther() {
+        val o = Point(2f, 3f)
+        assertEquals(0f, o.angleTo(Point(5f, 3f)).radians)
+        assertEquals(PIf / 2f, o.angleTo(Point(2f, 7f)).radians, 1e-6f)
+        assertEquals(PIf, o.angleTo(Point(-1f, 3f)).radians, 1e-6f)
+        assertEquals(-PIf / 4f, o.angleTo(Point(3f, 2f)).radians, 1e-6f)
     }
 }
