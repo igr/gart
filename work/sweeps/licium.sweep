@@ -1,0 +1,16 @@
+art    = lines.licium.LiciumKt
+module = arts:lines
+out    = output/licium_sweep
+par    = 6
+ss     = 2
+
+[branch pal]
+pal = 1:258
+
+[branch cast]
+seed = 1:24
+
+# shrink is how fast the comb gap closes, so it sets the row count
+[branch comb]
+threads = 24,40,56,80,120
+shrink  = 1.15,1.3,1.6
