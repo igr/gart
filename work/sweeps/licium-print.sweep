@@ -1,0 +1,5 @@
+art    = lines.licium.LiciumKt
+module = arts:lines
+out    = output/print/licium
+sheet  = off
+size   = 6000
