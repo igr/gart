@@ -1,8 +1,6 @@
 package sabulum
 
-import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
-import dev.oblac.gart.Gartvas
 import dev.oblac.gart.color.NipponColors
 import dev.oblac.gart.color.Palette
 import dev.oblac.gart.color.PaletteGenerator
@@ -14,6 +12,8 @@ import dev.oblac.gart.color.lighten
 import dev.oblac.gart.color.space.ColorOKLCH
 import dev.oblac.gart.color.space.color4f
 import dev.oblac.gart.fx.addGrain
+import dev.oblac.gart.fx.fitSupersample
+import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.drawVignette
 import dev.oblac.gart.gfx.paint
 import dev.oblac.gart.io.detectHeadlessFlags
@@ -25,6 +25,8 @@ import dev.oblac.gart.io.ps
 import dev.oblac.gart.math.HALF_PIf
 import dev.oblac.gart.math.TAUf
 import dev.oblac.gart.math.between
+import dev.oblac.gart.math.hash01
+import dev.oblac.gart.math.shortSide
 import dev.oblac.gart.util.farr
 import dev.oblac.gart.util.iarr
 import org.jetbrains.skia.Canvas
@@ -50,6 +52,7 @@ import kotlin.random.Random
 /** sand sea. one ridge curve per dune, back to front, each filling below its own crest. */
 private const val W = 1080
 private const val H = 1620
+private const val RATIO = H.toFloat() / W
 private const val HARMONICS = 3
 
 private const val OVERLAP = 4f
@@ -61,6 +64,7 @@ private const val SHADE = 2
 private data class Params(
     val seed: Long,
     val out: String,
+    val size: Int,
     val ss: Int,
     val dunes: Int,
     val horizon: Float,
@@ -96,7 +100,8 @@ private data class Params(
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
     val p = resolveParams()
-    val gart = Gart.of("sabulum", W, H)
+    val gart = Gart.of("sabulum", shortSide(p.size, RATIO), p.size)
+    val k = p.size / H.toFloat()
 
     println(gart)
     println(
@@ -105,16 +110,19 @@ fun main(args: Array<String>) {
             "raster=${p.raster} jitter=${p.rasterJitter} grain=${p.grain}",
     )
 
-    val big = Gartvas(Dimension(W * p.ss, H * p.ss))
-    big.canvas.scale(p.ss.toFloat(), p.ss.toFloat())
+    // the drawing stays in px of the 1080 x 1620 page, the canvas scale makes it any size.
+    // p.ss still sets the ridge columns, so a print has the hero's dunes
+    val ss = gart.fitSupersample(p.ss)
+    val big = gart.supersampled(ss)
+    big.canvas.scale(ss * k, ss * k)
     render(big.canvas, p)
 
     val g = gart.gartvas()
     val snapshot = big.snapshot()
     g.canvas.drawImageRect(
         snapshot,
-        Rect.makeWH((W * p.ss).toFloat(), (H * p.ss).toFloat()),
-        Rect.makeWH(W.toFloat(), H.toFloat()),
+        Rect.makeWH(big.d.wf, big.d.hf),
+        Rect.makeWH(g.d.wf, g.d.hf),
         SamplingMode.MITCHELL,
         null,
         true,
@@ -122,7 +130,10 @@ fun main(args: Array<String>) {
     snapshot.close()
 
     if (p.vignette > 0f) g.canvas.drawVignette(g.d, p.vignette, radius = 0.92f, innerStop = 0.58f)
-    if (p.grain > 0f) addGrain(g, p.grain, p.seed.toInt())
+    // grain cells grow with the page, else a print gets dust too fine to see
+    if (p.grain > 0f) {
+        addGrain(g, p.grain, p.seed.toInt()) { x, y -> hash01((x / k).toInt(), (y / k).toInt() + 1, p.seed.toInt()) }
+    }
 
     val output = p.out.ensureExtension("png")
     gart.saveImage(g, output)
@@ -133,6 +144,7 @@ private fun resolveParams(): Params {
     val p = Params(
         seed = pl("seed", 7L),
         out = ps("out", "output/sabulum"),
+        size = pi("size", H, 256..16384), // px of the long side. sabulum-print.sweep makes it big
         ss = pi("ss", 2),
         dunes = pi("dunes", 8),
         horizon = pf("horizon", 0.38f),
