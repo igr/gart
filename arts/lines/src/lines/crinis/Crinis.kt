@@ -9,6 +9,7 @@ import dev.oblac.gart.color.Palette
 import dev.oblac.gart.color.alpha
 import dev.oblac.gart.fx.addGrain
 import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.paint
 import dev.oblac.gart.io.detectHeadlessFlags
@@ -19,6 +20,7 @@ import dev.oblac.gart.io.ps
 import dev.oblac.gart.math.ISO_RATIO
 import dev.oblac.gart.math.TAUf
 import dev.oblac.gart.math.between
+import dev.oblac.gart.math.hash01
 import dev.oblac.gart.math.lerp
 import dev.oblac.gart.math.seededRandom
 import dev.oblac.gart.math.shortSide
@@ -48,8 +50,9 @@ import kotlin.random.Random
  * one eye. the next band starts where the fewest went so far, and the page fills up by itself.
  * the brush is the lib Bristles now, this file only says where the bands go.
  */
-private const val H = 2000
+private const val H = 2000 // the page the walk and the brush work on. the canvas scales it up to size
 private val W = shortSide(H, ISO_RATIO)
+private val size = pi("size", 2000, 512..16384) // px of the long side. crinis-print.sweep makes it big
 private val SEED = pi("seed", 1)
 private val OUT = ps("out", "crinis")
 private val SS = pi("ss", 3, 1..4)
@@ -202,7 +205,7 @@ private fun shadow(c: Canvas, path: Path) {
 }
 
 fun main(args: Array<String>) {
-    val gart = Gart.of("crinis", W, H)
+    val gart = Gart.of("crinis", shortSide(size, ISO_RATIO), size)
     val sw = Stopwatch()
     val rnd = seededRandom(SEED)
 
@@ -213,18 +216,20 @@ fun main(args: Array<String>) {
         band(rnd, eye, p, i + SEED * 101, i / max(BANDS - 1f, 1f)).also { cover.add(it) }
     }
 
-    val big = gart.supersampled(SS)
+    val ss = gart.fitSupersample(SS)
+    val big = gart.supersampled(ss)
     val c = big.canvas
     c.clear(INK.sample(0.02f))
-    c.scale(SS.toFloat(), SS.toFloat())
+    c.scale(big.d.hf / H, big.d.hf / H)
     val hairRnd = Random(SEED * 7919 + 1) // hairs get their own rng
     for (b in bands) {
         shadow(c, BRISTLES.outline(b.spine))
         c.drawBristles(b.spine, BRISTLES, b.tone, hairRnd, b.salt, PAGE)
     }
 
-    val g = big.downsample(SS)
-    addGrain(g, 0.14f, SEED)
+    val g = big.downsample(ss)
+    val k = size / 2000f // a grain is one px of the 2000 page, a print px is too fine to see
+    addGrain(g, 0.14f, SEED) { x, y -> hash01((x / k).toInt(), (y / k).toInt() + 1, SEED) }
     gart.saveImage(g, OUT.ensureExtension())
     println("crinis: seed=$SEED, bands=$BANDS, uncovered=${cover.count.count { it == 0 }}, ${sw.ms}ms")
     if (!detectHeadlessFlags(args)) gart.window().showImage(g)
