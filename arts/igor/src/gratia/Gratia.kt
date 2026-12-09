@@ -1,0 +1,141 @@
+package gratia
+
+import dev.oblac.gart.Dimension
+import dev.oblac.gart.Gart
+import dev.oblac.gart.color.BwColors
+import dev.oblac.gart.color.Palette
+import dev.oblac.gart.font.FontFamily
+import dev.oblac.gart.font.font
+import dev.oblac.gart.fx.addGrain
+import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.supersampled
+import dev.oblac.gart.gfx.distanceTo
+import dev.oblac.gart.gfx.fillOf
+import dev.oblac.gart.gfx.strokeOf
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pf
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
+import dev.oblac.gart.math.PIf
+import dev.oblac.gart.math.seededRandom
+import dev.oblac.gart.math.smoothstep
+import dev.oblac.gart.noise.SimplexNoise
+import dev.oblac.gart.noise.noiseOffset
+import org.jetbrains.skia.Canvas
+import org.jetbrains.skia.PaintStrokeCap
+import org.jetbrains.skia.Point
+import org.jetbrains.skia.Rect
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.sin
+
+/**
+ * gratia - a thank you card. the page is full of small ink lines that lean with one slow wind.
+ * near the words they shrink to dots and stop, so the words sit in a clearing. the lines that
+ * fall in the sun are rust. the small print counts them.
+ */
+private val seed = pi("seed", 1)
+private val out = ps("out", "gratia")
+private val text = ps("text", "thank you")
+private val note = ps("note", "")                   // the small print. empty counts the lines
+private val pitch = pf("pitch", 30f, 12f..90f)      // px from one line to the next
+private val wind = pf("wind", 1.1f, 0.1f..5f)       // turns of the wind across the page. over 2 it is hair
+private val sunx = pf("sunx", 0.74f, -1f..2f)
+private val suny = pf("suny", 0.30f, -1f..2f)
+private val sunr = pf("sunr", 0.30f, 0f..2f)        // share of the page height
+
+private const val W = 1800
+private const val H = 1200
+private const val SS = 2
+
+private const val FRAME = 64f
+private const val LETTERS = 250f  // 250 is as big as "thank you" goes before the clearing eats the page
+private const val SMALL = 25f
+private const val CLEAR = 34f     // no lines this near the words
+private const val FADE = 210f     // then this far till a line has its full length
+private const val WEIGHT = 3.2f
+
+private val paper = BwColors.oatPaper
+private val ink = BwColors.dark02
+private val pal = Palette(0xFFA8402C)  // the rust of the igor pieces
+
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("gratia", W, H)
+    println(gart)
+
+    val big = gart.supersampled(SS)
+    draw(big.canvas, big.d)
+    val g = big.downsample(SS)
+    addGrain(g, 0.03f, seed)
+
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
+}
+
+private fun draw(c: Canvas, d: Dimension) {
+    c.clear(paper)
+    val k = SS.toFloat()
+
+    // the words first, the lines have to know where to stop
+    val letters = font(FontFamily.Alice, LETTERS * k)
+    val small = font(FontFamily.SpaceMono, SMALL * k)
+    val box = letters.measureText(text)
+    val base = Point(d.cx - box.left - box.width / 2, d.cy - box.top - box.height / 2 - 20f * k)
+    val words = Rect.makeXYWH(base.x + box.left, base.y + box.top, box.width, box.height + 70f * k)
+
+    val lines = drawLines(c, d, words)
+
+    c.drawString(text, base.x, base.y, letters, fillOf(ink))
+    val print = note.ifEmpty { "$lines small lines, one for each reason" }
+    val at = Point(d.cx - small.measureTextWidth(print) / 2, words.bottom)
+    c.drawString(print, at.x, at.y, small, fillOf(pal[0]))
+
+    // the signature, in the bottom margin under the last row
+    val sign = font(FontFamily.SpaceMono, 20f * k)
+    c.drawString("gart", d.wf - FRAME * k - sign.measureTextWidth("gart"), d.hf - FRAME * k / 2 + 7f * k, sign, fillOf(ink))
+}
+
+// hex rows of short strokes. returns how many it drew
+private fun drawLines(c: Canvas, d: Dimension, words: Rect): Int {
+    val k = SS.toFloat()
+    val rng = seededRandom(seed)
+    val off = noiseOffset(seed.toLong()) * 100  // the wind is slow, 0.01 a seed moves nothing
+    val step = pitch * k
+    val frame = FRAME * k
+    val sun = Point(sunx * d.wf, suny * d.hf)
+    val inkLine = strokeOf(ink, WEIGHT * k).apply { strokeCap = PaintStrokeCap.ROUND }
+    val rustLine = strokeOf(pal[0], WEIGHT * 1.25f * k).apply { strokeCap = PaintStrokeCap.ROUND }
+
+    var count = 0
+    var row = 0
+    var y = frame + step / 2
+    while (y < d.hf - frame) {
+        var x = frame + step / 2 + if (row % 2 == 1) step / 2 else 0f
+        while (x < d.wf - frame) {
+            val at = Point(x + rng.nextFloat() * step * 0.2f, y + rng.nextFloat() * step * 0.2f)
+            val far = distanceTo(words, at)
+            if (far > CLEAR * k) {
+                val grow = smoothstep(CLEAR * k, (CLEAR + FADE) * k, far)
+                val half = step * 0.40f * grow
+                val a = PIf * 1.3f * SimplexNoise.noise(at.x * wind / d.wf + off, at.y * wind / d.wf)
+                val inSun = at.distanceTo(sun) < sunr * d.hf
+                c.drawLine(
+                    at.x - cos(a) * half, at.y - sin(a) * half,
+                    at.x + cos(a) * half, at.y + sin(a) * half,
+                    if (inSun) rustLine else inkLine,
+                )
+                count++
+            }
+            x += step
+        }
+        y += step * 0.866f
+        row++
+    }
+    return count
+}
+
+private fun distanceTo(r: Rect, p: Point): Float =
+    hypot(max(max(r.left - p.x, p.x - r.right), 0f), max(max(r.top - p.y, p.y - r.bottom), 0f))

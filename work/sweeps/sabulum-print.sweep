@@ -1,0 +1,5 @@
+art    = sabulum.SabulumKt
+module = arts:layers
+out    = output/print/sabulum
+sheet  = off
+size   = 10800

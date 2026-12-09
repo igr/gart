@@ -25,6 +25,7 @@ object BwColors {
     const val parchment = 0xFFF1E9D6.toInt()
     const val paperWhite = 0xFFFAF8F2.toInt()
     const val warmPaper = 0xFFF4EFE3.toInt()
+    const val oatPaper = 0xFFDBD1BF.toInt()
 
     val dark01 = 0xFF18191A.toInt()
     val dark02 = 0xFF242526.toInt()
