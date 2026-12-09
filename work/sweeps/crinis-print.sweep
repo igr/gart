@@ -1,0 +1,5 @@
+art    = lines.crinis.CrinisKt
+module = arts:lines
+out    = output/print/crinis
+sheet  = off
+size   = 10182
