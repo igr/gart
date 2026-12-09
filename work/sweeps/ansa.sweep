@@ -1,0 +1,17 @@
+art    = ansa.AnsaKt
+module = arts:harmongraph
+out    = output/ansa_sweep
+par    = 6
+ss     = 2
+
+[branch cast]
+seed = 1:24
+
+[branch tangle]
+wild = 0.75,1.5,2.3,3,4
+seed = 11,12
+
+# gap is the px between echoes, open spreads them toward the end
+[branch echoes]
+gap  = 1,2,4
+open = 0,0.3,1
