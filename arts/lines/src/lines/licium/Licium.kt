@@ -4,6 +4,7 @@ import dev.oblac.gart.Gart
 import dev.oblac.gart.color.Palettes
 import dev.oblac.gart.color.lumOf
 import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.strokeOf
 import dev.oblac.gart.io.detectHeadlessFlags
@@ -26,8 +27,9 @@ import kotlin.random.Random
  * run: ./gradlew :arts:lines:classes :arts:lines:writeClasspath -q
  *      java @arts/lines/build/classpath.txt -Dheadless=1 lines.licium.LiciumKt
  */
-private const val W = 1024
+private const val W = 1024 // the page i draw on. the canvas scales it up to size
 private const val H = 1024
+private val size = pi("size", 1024, 256..16384) // px a side. licium-print.sweep makes it big
 private val SEED = pi("seed", 2)
 private val OUT = ps("out", "licium")
 private val SS = pi("ss", 2, 1..4)
@@ -71,7 +73,7 @@ private fun comb(rnd: Random): List<IntArray> {
 }
 
 fun main(args: Array<String>) {
-    val gart = Gart.of("licium", W, H)
+    val gart = Gart.of("licium", size, size)
     val sw = Stopwatch()
     val rnd = seededRandom(SEED)
 
@@ -79,10 +81,11 @@ fun main(args: Array<String>) {
     // turned round: slot[r][thread]
     val slot = rows.map { row -> IntArray(THREADS).also { s -> row.forEachIndexed { i, thread -> s[thread] = i } } }
 
-    val big = gart.supersampled(SS)
+    val ss = gart.fitSupersample(SS)
+    val big = gart.supersampled(ss)
     val c = big.canvas
     c.clear(GROUND)
-    c.scale(SS.toFloat(), SS.toFloat())
+    c.scale(big.d.wf / W, big.d.wf / W)
 
     val wide = (W - 2 * MARGIN) / THREADS
     val tall = (H - 2 * MARGIN) / (rows.size - 1 + REST)
@@ -103,7 +106,7 @@ fun main(args: Array<String>) {
         c.drawPath(path, strokeOf(INKS.sample(thread / (THREADS - 1f)), wide * FAT))
     }
 
-    val g = big.downsample(SS)
+    val g = big.downsample(ss)
     gart.saveImage(g, OUT.ensureExtension())
     println("licium: seed=$SEED, $THREADS threads, ${rows.size - 1} rows, ${sw.ms}ms")
     if (!detectHeadlessFlags(args)) gart.window().showImage(g)
