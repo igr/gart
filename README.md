@@ -1,25 +1,27 @@
 # gȧrt
 
-🧧 gënérative ȧrt made by pragmatic [kotlin](docs/WhyKotlin.md) micro-framework.
+gënérative ȧrt made by pragmatic [kotlin](docs/WhyKotlin.md) micro-framework.
 
-> ❤️ [Instagram](https://www.instagram.com/gart_173) / [Online Gallery](https://igo.rs/gart)
+> 🧧 Buy prints: [gart.work](https://gart.work)
+>
+> ❤️ [Instagram](https://www.instagram.com/gart_173)
 >
 > ☕️ [Buy Me a Coffee](https://buymeacoffee.com/oblac) if you like the project.
 
-⭐️ **Gȧrt** is a pragmatical framework and set of utilities for generating and rendering
+**Gȧrt** is a pragmatical framework and set of utilities for generating and rendering
 **still images** and **movies**.
 
-🙏 Gȧrt uses the work of others:
+Gȧrt uses the work of others:
 
 + uses [Skiko](https://github.com/JetBrains/skiko) (by JetBrains) for [Skia](https://skia.org) binding.
 + `box-2d` for physics simulation.
 + `ffmpeg` for video encoding.
 + color palettes from [Chromotome](https://github.com/kgolid/chromotome) (by Kjetil Golid), [MetBrewer](https://github.com/BlakeRMills/MetBrewer) (by Blake R. Mills) and the [COLOURlovers](https://www.colourlovers.com) top list (via [nice-color-palettes](https://github.com/Experience-Monks/nice-color-palettes)).
 
-🤷‍♂️ Honestly, I put the framework together for my own needs, so it’s a bit rough around the edges and the naming isn’t
-great. _It’s not how I normally write code._
+Honestly, I put the framework together for my own needs, so it’s a bit rough around the edges and the naming isn’t
+great. _It’s not how I normally write code._ 🤷‍♂️
 
-🤖 AI is used mostly to generate comments and documentation; tests, and some formulas.
+AI is used mostly to generate comments and documentation; tests, and some formulas.
 
 ## ♻️ **Hot Reload**
 
