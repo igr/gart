@@ -79,10 +79,13 @@ A collection of generative art pieces (ordered by name).
       <br><b>Alien2</b>
     </td>
     <td width="33%" align="center">
+      <a href="arts/alien/fulgor.png"><img src="arts/alien/fulgor_thumb.png" alt="Fulgor" width="100%"/></a>
+      <br><b>Fulgor</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/alien/glossa.png"><img src="arts/alien/glossa_thumb.png" alt="Glossa" width="100%"/></a>
       <br><b>Glossa</b>
     </td>
-    <td width="33%"></td>
   </tr>
 </table>
 
@@ -530,6 +533,10 @@ A collection of generative art pieces (ordered by name).
 <table width="100%">
   <tr>
     <td width="33%" align="center">
+      <a href="arts/harmongraph/ansa.png"><img src="arts/harmongraph/ansa_thumb.png" alt="Ansa" width="100%"/></a>
+      <br><b>Ansa</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/harmongraph/hA.png"><img src="arts/harmongraph/hA_thumb.png" alt="HA" width="100%"/></a>
       <br><b>HA</b>
     </td>
@@ -537,12 +544,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/harmongraph/hB.png"><img src="arts/harmongraph/hB_thumb.png" alt="HB" width="100%"/></a>
       <br><b>HB</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/harmongraph/hC.png"><img src="arts/harmongraph/hC_thumb.png" alt="HC" width="100%"/></a>
       <br><b>HC</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/harmongraph/hD.png"><img src="arts/harmongraph/hD_thumb.png" alt="HD" width="100%"/></a>
       <br><b>HD</b>
@@ -551,12 +558,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/harmongraph/hE.png"><img src="arts/harmongraph/hE_thumb.png" alt="HE" width="100%"/></a>
       <br><b>HE</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/harmongraph/hF.png"><img src="arts/harmongraph/hF_thumb.png" alt="HF" width="100%"/></a>
       <br><b>HF</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/harmongraph/hG.png"><img src="arts/harmongraph/hG_thumb.png" alt="HG" width="100%"/></a>
       <br><b>HG</b>
@@ -565,12 +572,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/harmongraph/hH.png"><img src="arts/harmongraph/hH_thumb.png" alt="HH" width="100%"/></a>
       <br><b>HH</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/harmongraph/harmongraph0.png"><img src="arts/harmongraph/harmongraph0_thumb.png" alt="Harmongraph0" width="100%"/></a>
       <br><b>Harmongraph0</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/harmongraph/harmongraph1.png"><img src="arts/harmongraph/harmongraph1_thumb.png" alt="Harmongraph1" width="100%"/></a>
       <br><b>Harmongraph1</b>
@@ -579,7 +586,6 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/harmongraph/harmongraph2.png"><img src="arts/harmongraph/harmongraph2_thumb.png" alt="Harmongraph2" width="100%"/></a>
       <br><b>Harmongraph2</b>
     </td>
-    <td width="33%"></td>
   </tr>
 </table>
 
@@ -820,11 +826,15 @@ A collection of generative art pieces (ordered by name).
       <br><b>Heapspace</b>
     </td>
     <td width="33%" align="center">
-      <a href="arts/lines/lira.png"><img src="arts/lines/lira_thumb.png" alt="Lira" width="100%"/></a>
-      <br><b>Lira</b>
+      <a href="arts/lines/licium.png"><img src="arts/lines/licium_thumb.png" alt="Licium" width="100%"/></a>
+      <br><b>Licium</b>
     </td>
   </tr>
   <tr>
+    <td width="33%" align="center">
+      <a href="arts/lines/lira.png"><img src="arts/lines/lira_thumb.png" alt="Lira" width="100%"/></a>
+      <br><b>Lira</b>
+    </td>
     <td width="33%" align="center">
       <a href="arts/lines/ngons.png"><img src="arts/lines/ngons_thumb.png" alt="Ngons" width="100%"/></a>
       <br><b>Ngons</b>
@@ -833,15 +843,25 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/lines/nocube.png"><img src="arts/lines/nocube_thumb.png" alt="Nocube" width="100%"/></a>
       <br><b>Nocube</b>
     </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <a href="arts/lines/ordo.png"><img src="arts/lines/ordo_thumb.png" alt="Ordo" width="100%"/></a>
+      <br><b>Ordo</b>
+    </td>
     <td width="33%" align="center">
       <a href="arts/lines/outline.png"><img src="arts/lines/outline_thumb.png" alt="Outline" width="100%"/></a>
       <br><b>Outline</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/lines/pecten.png"><img src="arts/lines/pecten_thumb.png" alt="Pecten" width="100%"/></a>
       <br><b>Pecten</b>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <a href="arts/lines/stamen.png"><img src="arts/lines/stamen_thumb.png" alt="Stamen" width="100%"/></a>
+      <br><b>Stamen</b>
     </td>
     <td width="33%" align="center">
       <a href="arts/lines/striga.png"><img src="arts/lines/striga_thumb.png" alt="Striga" width="100%"/></a>
@@ -988,10 +1008,13 @@ A collection of generative art pieces (ordered by name).
 <table width="100%">
   <tr>
     <td width="33%" align="center">
+      <a href="arts/mimic/bractea.png"><img src="arts/mimic/bractea_thumb.png" alt="Bractea" width="100%"/></a>
+      <br><b>Bractea</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/mimic/glarea.png"><img src="arts/mimic/glarea_thumb.png" alt="Glarea" width="100%"/></a>
       <br><b>Glarea</b>
     </td>
-    <td width="33%"></td>
     <td width="33%"></td>
   </tr>
 </table>
@@ -1357,15 +1380,19 @@ A collection of generative art pieces (ordered by name).
       <br><b>Kites</b>
     </td>
     <td width="33%" align="center">
+      <a href="arts/retro/limes.png"><img src="arts/retro/limes_thumb.png" alt="Limes" width="100%"/></a>
+      <br><b>Limes</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/retro/overtone.png"><img src="arts/retro/overtone_thumb.png" alt="Overtone" width="100%"/></a>
       <br><b>Overtone</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/phases.png"><img src="arts/retro/phases_thumb.png" alt="Phases" width="100%"/></a>
       <br><b>Phases</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/quilt-star.png"><img src="arts/retro/quilt-star_thumb.png" alt="Quilt Star" width="100%"/></a>
       <br><b>Quilt Star</b>
@@ -1374,12 +1401,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/quilt.png"><img src="arts/retro/quilt_thumb.png" alt="Quilt" width="100%"/></a>
       <br><b>Quilt</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/rectaround.png"><img src="arts/retro/rectaround_thumb.png" alt="Rectaround" width="100%"/></a>
       <br><b>Rectaround</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/romb.png"><img src="arts/retro/romb_thumb.png" alt="Romb" width="100%"/></a>
       <br><b>Romb</b>
@@ -1388,12 +1415,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/rotor.png"><img src="arts/retro/rotor_thumb.png" alt="Rotor" width="100%"/></a>
       <br><b>Rotor</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/shutter.png"><img src="arts/retro/shutter_thumb.png" alt="Shutter" width="100%"/></a>
       <br><b>Shutter</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/stripes1.png"><img src="arts/retro/stripes1_thumb.png" alt="Stripes1" width="100%"/></a>
       <br><b>Stripes1</b>
@@ -1402,17 +1429,16 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/tiles.png"><img src="arts/retro/tiles_thumb.png" alt="Tiles" width="100%"/></a>
       <br><b>Tiles</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/triad.png"><img src="arts/retro/triad_thumb.png" alt="Triad" width="100%"/></a>
       <br><b>Triad</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/weft.png"><img src="arts/retro/weft_thumb.png" alt="Weft" width="100%"/></a>
       <br><b>Weft</b>
     </td>
-    <td width="33%"></td>
     <td width="33%"></td>
   </tr>
 </table>
@@ -1838,4 +1864,4 @@ A collection of generative art pieces (ordered by name).
 
 ---
 
-🖼️ **320 works** across **45 collections** — and counting.
+🖼️ **327 works** across **45 collections** — and counting.
