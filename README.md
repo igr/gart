@@ -190,15 +190,25 @@ A collection of generative art pieces (ordered by name).
       <br><b>Areola</b>
     </td>
     <td width="33%" align="center">
-      <a href="arts/cell/cell1.png"><img src="arts/cell/cell1_thumb.png" alt="Cell1" width="100%"/></a>
-      <br><b>Cell1</b>
+      <a href="arts/cell/capitulum-dahlia.png"><img src="arts/cell/capitulum-dahlia_thumb.png" alt="Capitulum Dahlia" width="100%"/></a>
+      <br><b>Capitulum Dahlia</b>
     </td>
   </tr>
   <tr>
     <td width="33%" align="center">
+      <a href="arts/cell/capitulum.png"><img src="arts/cell/capitulum_thumb.png" alt="Capitulum" width="100%"/></a>
+      <br><b>Capitulum</b>
+    </td>
+    <td width="33%" align="center">
+      <a href="arts/cell/cell1.png"><img src="arts/cell/cell1_thumb.png" alt="Cell1" width="100%"/></a>
+      <br><b>Cell1</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/cell/cell2.png"><img src="arts/cell/cell2_thumb.png" alt="Cell2" width="100%"/></a>
       <br><b>Cell2</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/cell/crista.png"><img src="arts/cell/crista_thumb.png" alt="Crista" width="100%"/></a>
       <br><b>Crista</b>
@@ -207,12 +217,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/cell/nervure.png"><img src="arts/cell/nervure_thumb.png" alt="Nervure" width="100%"/></a>
       <br><b>Nervure</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/cell/ommatidia.png"><img src="arts/cell/ommatidia_thumb.png" alt="Ommatidia" width="100%"/></a>
       <br><b>Ommatidia</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/cell/rete.png"><img src="arts/cell/rete_thumb.png" alt="Rete" width="100%"/></a>
       <br><b>Rete</b>
@@ -221,6 +231,7 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/cell/rugae.png"><img src="arts/cell/rugae_thumb.png" alt="Rugae" width="100%"/></a>
       <br><b>Rugae</b>
     </td>
+    <td width="33%"></td>
   </tr>
 </table>
 
@@ -1866,4 +1877,4 @@ A collection of generative art pieces (ordered by name).
 
 ---
 
-🖼️ **327 works** across **45 collections** — and counting.
+🖼️ **329 works** across **45 collections** — and counting.
