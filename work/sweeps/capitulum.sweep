@@ -1,0 +1,32 @@
+art    = capitulum.CapitulumKt
+module = arts:cell
+out    = output/capitulum_sweep
+par    = 6
+ss     = 2
+
+[branch cast]
+seed = 1:24
+
+[branch dahlia]
+look = dahlia
+seed = 1:12
+
+# swell is how fast the seeds grow on the way out. 0.5 keeps them all one size
+[branch seeds]
+seeds = 6000,12000,24000
+swell = 0.5,0.6,0.7,0.8
+
+# lean is the chance that a seed takes the nearer of its two parents
+[branch colour]
+lean  = 0.5,0.65,0.8,1
+drift = 0.01,0.02,0.04
+
+# cx and cy are the middle of the head, in pages
+[branch middle]
+cx    = 0.35,0.5
+cy    = 0.5,0.62
+reach = 0.75,1
+
+[branch pal]
+look = whirl,dahlia
+pal  = 9,4,32,47,109,124,132
