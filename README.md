@@ -1375,9 +1375,19 @@ A collection of generative art pieces (ordered by name).
   </tr>
   <tr>
     <td width="33%" align="center">
+      <a href="arts/retro/darts-x3.png"><img src="arts/retro/darts-x3_thumb.png" alt="Darts X3" width="100%"/></a>
+      <br><b>Darts X3</b>
+    </td>
+    <td width="33%" align="center">
+      <a href="arts/retro/darts.png"><img src="arts/retro/darts_thumb.png" alt="Darts" width="100%"/></a>
+      <br><b>Darts</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/retro/fall-squares.png"><img src="arts/retro/fall-squares_thumb.png" alt="Fall Squares" width="100%"/></a>
       <br><b>Fall Squares</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/flip.png"><img src="arts/retro/flip_thumb.png" alt="Flip" width="100%"/></a>
       <br><b>Flip</b>
@@ -1386,12 +1396,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/fractions.png"><img src="arts/retro/fractions_thumb.png" alt="Fractions" width="100%"/></a>
       <br><b>Fractions</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/kites.png"><img src="arts/retro/kites_thumb.png" alt="Kites" width="100%"/></a>
       <br><b>Kites</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/limes.png"><img src="arts/retro/limes_thumb.png" alt="Limes" width="100%"/></a>
       <br><b>Limes</b>
@@ -1400,12 +1410,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/overtone.png"><img src="arts/retro/overtone_thumb.png" alt="Overtone" width="100%"/></a>
       <br><b>Overtone</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/phases.png"><img src="arts/retro/phases_thumb.png" alt="Phases" width="100%"/></a>
       <br><b>Phases</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/quilt-star.png"><img src="arts/retro/quilt-star_thumb.png" alt="Quilt Star" width="100%"/></a>
       <br><b>Quilt Star</b>
@@ -1414,12 +1424,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/quilt.png"><img src="arts/retro/quilt_thumb.png" alt="Quilt" width="100%"/></a>
       <br><b>Quilt</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/rectaround.png"><img src="arts/retro/rectaround_thumb.png" alt="Rectaround" width="100%"/></a>
       <br><b>Rectaround</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/romb.png"><img src="arts/retro/romb_thumb.png" alt="Romb" width="100%"/></a>
       <br><b>Romb</b>
@@ -1428,12 +1438,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/rotor.png"><img src="arts/retro/rotor_thumb.png" alt="Rotor" width="100%"/></a>
       <br><b>Rotor</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/shutter.png"><img src="arts/retro/shutter_thumb.png" alt="Shutter" width="100%"/></a>
       <br><b>Shutter</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/stripes1.png"><img src="arts/retro/stripes1_thumb.png" alt="Stripes1" width="100%"/></a>
       <br><b>Stripes1</b>
@@ -1442,16 +1452,17 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/tiles.png"><img src="arts/retro/tiles_thumb.png" alt="Tiles" width="100%"/></a>
       <br><b>Tiles</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/triad.png"><img src="arts/retro/triad_thumb.png" alt="Triad" width="100%"/></a>
       <br><b>Triad</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/retro/weft.png"><img src="arts/retro/weft_thumb.png" alt="Weft" width="100%"/></a>
       <br><b>Weft</b>
     </td>
+    <td width="33%"></td>
     <td width="33%"></td>
   </tr>
 </table>
@@ -1877,4 +1888,4 @@ A collection of generative art pieces (ordered by name).
 
 ---
 
-🖼️ **329 works** across **45 collections** — and counting.
+🖼️ **331 works** across **45 collections** — and counting.
