@@ -1,0 +1,23 @@
+art    = retro.darts.DartsKt
+module = arts:retro
+out    = output/darts
+par    = 6
+
+# order is the size of the cell, cut is which five-fold point the board turns round
+[branch board]
+order = 3,4,5,6
+cut   = 1,2,3,4
+
+# tiles across the page. zig 0 is one sun a cell, 1 is two in zig-zag
+[branch reps]
+reps = 1,2,3,4
+zig  = 0,1
+
+# how many rings round the sun go red
+[branch rings]
+rings = 0,1,2,3
+
+# where the sun is in the tile
+[branch sun]
+sunx = 0.25,0.5,0.62
+suny = 0.25,0.58
