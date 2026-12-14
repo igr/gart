@@ -55,6 +55,7 @@ import kotlin.random.Random
  * commits a day. each commit is one short dark nick across its band, at the angle of its date.
  * the nick is orange when the commit deleted more than it added.
  * a gold flake is the first kotlin file of a new arts folder. the grain bends round it.
+ * a band has one grain line for each week with a commit in it, so a full year has about 50.
  *
  * the commits are in history.tsv, and History.kt writes that file. the seed rolls only the small
  * things: the heart outline, a width wobble per year, and a lane for a commit alone on its day.
@@ -195,6 +196,7 @@ private class Growth(events: List<Event>, seed: Int) {
     val ring = Array(YEARS + 1) { Ring() } // ring[0] is the edge of the heart
     val crowd = Array(YEARS) { Crowd() }
     val marks = ArrayList<Mark>()
+    val weeks = List(YEARS) { y -> events.filter { it.year == y }.distinctBy { (it.day.dayOfYear - 1) / 7 }.size } // weeks with a commit
 
     init {
         grow(events, seededRandom(seed))
@@ -276,7 +278,7 @@ private class Knots(marks: List<Mark>) {
 private class Slice(private val g: Growth) {
     private val ring = g.ring
     private val crowd = g.crowd
-    private val lines = intArrayOf(3, 10, 11, 19, 27, 39) // grain lines across the heart and each year. by eye
+    private val lines = listOf(3) + g.weeks // grain lines across the heart and each year. the 3 is by eye, the heart has no data
 
     private val knots = Knots(g.marks)
 
