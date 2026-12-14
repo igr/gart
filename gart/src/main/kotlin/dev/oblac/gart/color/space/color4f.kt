@@ -56,6 +56,30 @@ fun Color4f.mixLrgb(other: Color4f, f: Float = 0.5f, gamma: Float = 2f): Color4f
     return Color4f(ch(r, other.r), ch(g, other.g), ch(b, other.b), a + f * (other.a - a))
 }
 
+/**
+ * Adds [v] to the red, green and blue channels. Alpha does not change.
+ * The result can be more than 1 or less than 0. Use [clamped] before you pack the colour.
+ */
+operator fun Color4f.plus(v: Float) = Color4f(r + v, g + v, b + v, a)
+
+/**
+ * Adds the red, green and blue channels of [other] to this colour.
+ * The alpha of this colour does not change.
+ */
+operator fun Color4f.plus(other: Color4f) = Color4f(r + other.r, g + other.g, b + other.b, a)
+
+/**
+ * Multiplies the red, green and blue channels by [k]. Alpha does not change.
+ */
+operator fun Color4f.times(k: Float) = Color4f(r * k, g * k, b * k, a)
+
+/**
+ * Returns this colour with each channel limited to `0..1`.
+ * Use it before `toColor()`, because `toColor()` does not clamp.
+ * There, a channel that is more than 1 damages the adjacent channel.
+ */
+fun Color4f.clamped() = Color4f(r.coerceIn(0f, 1f), g.coerceIn(0f, 1f), b.coerceIn(0f, 1f), a.coerceIn(0f, 1f))
+
 fun Color4f.Companion.of(r: Int, g: Int, b: Int, a: Int = 255) = Color4f(
     r.coerceIn(0, 255) / 255f,
     g.coerceIn(0, 255) / 255f,

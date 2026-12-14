@@ -26,6 +26,9 @@ object BwColors {
     const val paperWhite = 0xFFFAF8F2.toInt()
     const val warmPaper = 0xFFF4EFE3.toInt()
     const val oatPaper = 0xFFDBD1BF.toInt()
+    const val stonePaper = 0xFFE9E7DF.toInt()
+    const val ivoryPaper = 0xFFFAF7EF.toInt()
+    const val creamPaper = 0xFFF6F0DE.toInt()
 
     val dark01 = 0xFF18191A.toInt()
     val dark02 = 0xFF242526.toInt()
@@ -36,6 +39,7 @@ object BwColors {
     val obsidian = 0xFF081215.toInt()
     const val abyss = 0xFF04090C.toInt()
     const val nightTeal = 0xFF0F1C24.toInt()
+    const val midnightBlue = 0xFF111A28.toInt()
     val richBlack = 0xFF0A0A0A.toInt()
     val coffeeBean = 0xFF1B1B1B.toInt()
     val charcoalGray = 0xFF121212.toInt()
