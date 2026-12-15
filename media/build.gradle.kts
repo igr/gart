@@ -13,5 +13,5 @@ sourceSets {
     }
 }
 application {
-    mainClass = "dev.oblac.gart.ppt.MainKt"
+    mainClass = "ppt.MainKt"
 }
