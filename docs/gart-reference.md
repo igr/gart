@@ -999,7 +999,7 @@ engines follow the same loop shape — **construct** (with grid/params) → **st
 (accessors or `forEach`). Source root: `gart/src/main/kotlin/dev/oblac/gart/`.
 
 Legend: ⭐ = highest-value engine. UNUSED = not referenced by any sketch in
-`arts/`, `example/`, `work/`, `ppt/` (a gap = opportunity).
+`arts/`, `example/`, `work/`, `media/` (a gap = opportunity).
 
 ---
 
@@ -1418,7 +1418,7 @@ pen lines).
   FourWing) appear only in the example sampler, never in a standalone piece.
 ## 8. Spatial Structures, Point Algorithms & 3D
 
-Geometry/spatial toolkits: triangulation & Voronoi, distance fields, stippling, circle packing, spatial hashing, a graph-layout model, a 3D rasterizer/ray renderer, and 2D ray reflection. All 2D point types are `org.jetbrains.skia.Point`; 3D uses `dev.oblac.gart.vector.Vec3` (`vector/vector3.kt`). "UNUSED by art" = no callers under `arts/`/`example/`/`work/`/`ppt/` (a usability gap).
+Geometry/spatial toolkits: triangulation & Voronoi, distance fields, stippling, circle packing, spatial hashing, a graph-layout model, a 3D rasterizer/ray renderer, and 2D ray reflection. All 2D point types are `org.jetbrains.skia.Point`; 3D uses `dev.oblac.gart.vector.Vec3` (`vector/vector3.kt`). "UNUSED by art" = no callers under `arts/`/`example/`/`work/`/`media/` (a usability gap).
 
 ### Triangulation & Voronoi
 
@@ -1476,7 +1476,7 @@ Package `dynagraph` (11 files). NOT an automated force-directed simulator — it
 
 ### 3D rendering
 
-Package `tri3d` (12 files). Three renderers: a back-face-culling rasterizer (`ZBuffer`), a two-sided ray renderer with light (`VolumetricLight`), and a two-sided ray renderer through any `Lens` (`Scene.renderLens`). Both ray renderers find their hits with a `MeshTree`; `RayMesh` is the plain loop over every face. Used by arts/td (mesh/backbone/pandora), example/Example3D, ppt/slide13, retro/cavea (`renderLens`).
+Package `tri3d` (12 files). Three renderers: a back-face-culling rasterizer (`ZBuffer`), a two-sided ray renderer with light (`VolumetricLight`), and a two-sided ray renderer through any `Lens` (`Scene.renderLens`). Both ray renderers find their hits with a `MeshTree`; `RayMesh` is the plain loop over every face. Used by arts/td (mesh/backbone/pandora), example/Example3D, media/ppt/slide13, retro/cavea (`renderLens`).
 
 - **domain.kt**: `data class Face(val a, val b, val c: Vec3, val color: Int)` with `normal(): Vec3` = (b-a) x (c-a), from math in doubles (a thin face far from the origin keeps its normal); `data class Mesh(val faces: List<Face>)`. (Vertex = `Vec3`, triangle = `Face`; no separate Vertex/Triangle3 types.)
 - ⭐ **`Camera(screenCx: Float, screenCy: Float, scale: Float, distance: Float)`** — perspective intrinsics; eye at `(0,0,-distance)`.

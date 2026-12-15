@@ -13,7 +13,7 @@ include("gart")
 include("gart-box2d")
 
 include("example")
-include("ppt")
+include("media")
 
 include("work")
 
