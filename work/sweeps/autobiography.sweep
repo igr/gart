@@ -1,0 +1,9 @@
+art    = autobiography.AutobiographyKt
+module = arts:igor
+out    = output/autobiography_sweep
+
+[branch passes]
+layer = shape,wash,grain,finished
+
+[branch cast]
+seed = 1:12
