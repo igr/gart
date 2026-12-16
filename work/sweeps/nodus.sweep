@@ -1,0 +1,20 @@
+art    = retro.nodus.NodusKt
+module = arts:retro
+out    = output/nodus_sweep
+par    = 4
+thumb  = 300
+size   = 800
+ss     = 3
+
+[branch crossings]
+seed = 0,4,5,8,7,6,2,9,10,12,13,14
+
+[branch knots]
+zoom    = 0.26
+stripes = 7
+wave    = 0.18
+breadth = 0.36
+sunr    = 0.235
+sunx    = 0.56
+suny    = 0.44
+seed    = 5,4,8,1,2,3,6,7,9,10,11,12
