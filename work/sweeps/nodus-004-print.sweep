@@ -1,0 +1,6 @@
+art    = retro.nodus.NodusKt
+module = arts:retro
+out    = output/print/nodus-004
+sheet  = off
+seed   = 8
+size   = 6000

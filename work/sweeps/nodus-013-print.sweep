@@ -1,0 +1,13 @@
+art     = retro.nodus.NodusKt
+module  = arts:retro
+out     = output/print/nodus-013
+sheet   = off
+zoom    = 0.26
+stripes = 7
+wave    = 0.18
+breadth = 0.36
+sunr    = 0.235
+sunx    = 0.56
+suny    = 0.44
+seed    = 5
+size    = 6000
