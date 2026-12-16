@@ -31,7 +31,11 @@ import kotlin.math.sin
  * each digit is a heading on a compass with ten points, 36 degrees apart. the pen goes one
  * unit that way, then reads the next digit. the digits are not in order round the compass:
  * its 0 3 1 4 6 2 5 8 9 7, clockwise from twelve oclock.
- * the walk stops after 1031 digits. thats the first time the line crosses its own first step.
+ *
+ * with this compass, step 1031 is the first to cross step 1. thats where the walk stops.
+ * i count crossings between straight steps, before rounding the corners. touches dont count.
+ * i checked all 362,880 compasses with 0 fixed at twelve oclock. exactly 30 first cross
+ * step 1 on step 1031. they form 15 mirror pairs.
  *
  * i did not pick 1031, the walk did. it is a fine number to stop on:
  * - it is prime, and it is prime number 173. 173 is prime too, so 1031 is a prime with a prime index.
@@ -75,7 +79,7 @@ private enum class Edition(val ground: Int, val ink: Palette) {
 // the walk
 
 private const val STEPS = 1031
-private const val COMPASS = "0314625897" // clockwise from twelve oclock
+internal const val COMPASS = "0314625897" // clockwise from twelve oclock
 
 private const val PI_DIGITS = """
     3141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117067
@@ -91,12 +95,16 @@ private const val PI_DIGITS = """
     9380952572010654858632788659361
 """
 
-private fun orbit(input: String): List<Point> {
-    val digits = input.filterNot { it.isWhitespace() }
+internal fun piDigits(): String {
+    val digits = PI_DIGITS.filterNot { it.isWhitespace() }
     require(digits.length == STEPS && digits.all { it in '0'..'9' })
     // one wrong digit and the whole line goes somewhere else
     val sha = MessageDigest.getInstance("SHA-256").digest(digits.toByteArray()).joinToString("") { "%02x".format(it) }
     check(sha == "70ba1c7087276613d7f1333d526d52b3d098b27ab4190707ae8e2137c1e45882") { "wrong digits" }
+    return digits
+}
+
+private fun orbit(digits: String): List<Point> {
     val step = List(10) { d ->
         val a = COMPASS.indexOf(d.digitToChar()) * TAUf / 10
         Vec2(sin(a), -cos(a))
@@ -161,7 +169,7 @@ private fun draw(c: Canvas, p: List<Point>, curves: List<Stroke>, side: Float) {
 
 fun main(args: Array<String>) {
     val gart = Gart.of("orbita", SIDE, SIDE)
-    val walk = orbit(PI_DIGITS)
+    val walk = orbit(piDigits())
     val curves = strokes(walk, CURL, LEAF)
     println("orbita: ${walk.size - 1} steps")
 
