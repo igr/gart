@@ -52,7 +52,7 @@ import kotlin.math.sin
  * the colour follows the step number, not the digit, so it shows the order of the walk.
  * there are two editions, paper and midnight. each has its own ground and ten inks.
  *
- *   java @arts/mathy/build/classpath.txt -Dheadless=1 -Dedition=midnight orbita.OrbitaKt
+ *   java @"$(git rev-parse --show-toplevel)/arts/unmath/build/classpath.txt" -Dheadless=1 -Dedition=midnight orbita.OrbitaKt
  */
 
 private val SIDE = pi("size", 1200, 64..12000)
