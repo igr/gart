@@ -27,7 +27,7 @@ private fun firstCrossing(compass: String): Int? {
     return null
 }
 
-// java @arts/mathy/build/classpath.txt orbita.OrbitaCheckKt
+// java @"$(git rev-parse --show-toplevel)/arts/unmath/build/classpath.txt" orbita.OrbitaCheckKt
 fun main() {
     val matches = sortedSetOf<String>()
     fun search(compass: String, rest: String) {
