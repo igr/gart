@@ -1,0 +1,5 @@
+art    = pixelmania.waves.WavesKt
+module = arts:pixelmania
+out    = output/print/waves
+sheet  = off
+size   = 10800
