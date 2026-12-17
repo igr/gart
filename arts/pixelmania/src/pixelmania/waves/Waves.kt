@@ -9,32 +9,39 @@ import dev.oblac.gart.color.Palettes
 import dev.oblac.gart.gfx.*
 import dev.oblac.gart.io.detectHeadlessFlags
 import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pf
 import dev.oblac.gart.io.pi
 import dev.oblac.gart.io.ps
 import dev.oblac.gart.knot.Knot
 import dev.oblac.gart.math.rndf
 import dev.oblac.gart.math.rndi
 import dev.oblac.gart.math.seededRandom
-import dev.oblac.gart.math.shortSide
 import dev.oblac.gart.smooth.chaikinSmooth
 import dev.oblac.gart.stipple.stippleVoronoi
 import org.jetbrains.skia.*
 import kotlin.math.ceil
 import kotlin.math.log2
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
-private const val W = 1656 // golden. its all drawn in px of this page, the canvas scales it up to size
-private const val H = 1024
+private const val W = 1656 // the page all of it is drawn on, the canvas scales it up to size
+private const val STEP = 256 // px of the page per wave, they sit a bit wider than that
 
 private val bw = pi("bw", 0, 0..1) == 1 // black dots on white, with waves of its own
 private val seed = pi("seed", 638) // the arc all waves hang on and the colour of the dots. any other rolls new waves too
-private val size = pi("size", W, 256..16384)  // px of the long side. waves-print and waves-bw-print make it big
+private val high = pi("high", 1024, 256..8192) // how far down the page goes, 1024 is golden. the waves just go on
+private val more = pi("more", 50) // rolls the waves past the fifth, for a page over 1024. 50 has a big red valley mid page
+private val left = pf("left", 0f, 0f..1656f) // a window on the page, for a frame that is not so wide
+private val wide = pf("wide", 1656f, 64f..1656f)
+private val size = pi("size", W, 256..16384)  // px of the long side. the print sweeps make it big
 private val out = ps("out", if (bw) "waves-bw" else "waves")
 
 private val rnd = seededRandom(seed)
 
+private val k = size / maxOf(wide, high.toFloat()) // px of the canvas for one px of the page
+
 // 4 cuts look round on the screen, a print shows the corners
-private val cuts = 4 + ceil(log2(size / W.toFloat())).toInt().coerceAtLeast(0)
+private val cuts = 4 + ceil(log2(k)).toInt().coerceAtLeast(0)
 
 // a seed per wave, top to bottom. the first wave is off the page, only its shade gets in. one seed
 // for all five never got near: a page is some 80 draws, too many to hit at once
@@ -46,22 +53,23 @@ private val waveSeeds = if (bw) {
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("waves", size, shortSide(size, W / H.toFloat()))
+    val gart = Gart.of("waves", (wide * k).roundToInt(), (high * k).roundToInt())
     println(gart)
 
     // the shade and the dots stay on the small page at every size. they go px by px, so a bigger
     // page would settle the dots some other way
-    val shade = Gartvas(Dimension(W, H))
+    val shade = Gartvas(Dimension(W, high))
     val paths = draw(shade.canvas, shade.d)
 
     val b = Gartmap(shade)
     b.updatePixelsFromCanvas()
     //stippleNoisyDotDensity(b, step = 2, density = 0.2f)
-    val points = stippleVoronoi(b, pointCount = 10_000, iterations = 10, maxRadius = 8f, gamma = 0.4f)
+    val points = stippleVoronoi(b, pointCount = 10_000 * high / 1024, iterations = 10, maxRadius = 8f, gamma = 0.4f)
 
     val g = gart.gartvas()
     val c = g.canvas
-    c.scale(size / W.toFloat(), size / W.toFloat())
+    c.scale(k, k)
+    c.translate(-left, 0f)
 
     val pColor = fillOf(Color.BLACK)
     val pl = Palettes.cool24.expand(10)
@@ -169,8 +177,7 @@ private fun draw(c: Canvas, d: Dimension): MutableList<Path> {
     c.clear(Color.WHITE)
 
     val pal = Palette.of(Color.BLACK, Color.WHITE).expand(60) + Palette.of(Color.WHITE, Color.WHITE).expand(80)
-    val lineCount = 4
-    val spacing = d.hf / (lineCount)
+    val lineCount = ceil(d.hf / STEP).toInt()
 
     val arcHeight = rnd.rndf(100f, 200f)
     val arcDrop = rnd.rndf(0f, 50f)
@@ -178,8 +185,8 @@ private fun draw(c: Canvas, d: Dimension): MutableList<Path> {
     val paths = mutableListOf<Path>()
 
     for (i in -1 until lineCount) {
-        val baseY = spacing * (i) * 1.1f
-        val knots = generateWaveKnots(seededRandom(seed + waveSeeds[i + 1]), arcHeight, arcDrop)
+        val baseY = STEP.toFloat() * (i) * 1.1f
+        val knots = generateWaveKnots(seededRandom(seed + waveSeeds.getOrElse(i + 1) { more + it }), arcHeight, arcDrop)
 
         repeat(100) { offset ->
             val pts = knots.map { k -> Point(k.x * d.wf, baseY - k.dy + offset * 6) }
