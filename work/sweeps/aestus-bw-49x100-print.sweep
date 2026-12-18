@@ -1,0 +1,10 @@
+art    = pixelmania.aestus.AestusKt
+module = arts:pixelmania
+out    = output/print/aestus-bw-49x100
+sheet  = off
+pal    = bw
+# 49 x 100 cm at 300 dpi
+left   = 160
+wide   = 1003.4
+high   = 2048
+size   = 11811

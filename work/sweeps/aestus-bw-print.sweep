@@ -1,0 +1,6 @@
+art    = pixelmania.aestus.AestusKt
+module = arts:pixelmania
+out    = output/print/aestus-bw
+sheet  = off
+pal    = bw
+size   = 10800
