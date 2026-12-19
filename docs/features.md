@@ -113,6 +113,7 @@ There is really **a lot of features**, and I'm not sure how to organize them, bu
 - Filters: Gaussian blur, motion blur, grayscale, liquify, moire, pixel sorting, flood fill, scaling
 - Advanced filters: uniformFilter, laplacianFilter, maximumFilter, minimumFilter, adaptiveMedianFilter, PadMode (REFLECT, WRAP)
 - Dithering: Floyd-Steinberg, Bayer (2x2-8x8), Atkinson, Burkes, Jarvis-Judice-Ninke, Sierra, Stucki, Threshold, WhiteNoise, ShiauFan, Marcu, Fedoseev, Ostromoukhov, ZhangPang, ZhouFang, WongAllebach, EntropyConstrained, VisualDifference, ContrastAware, BlueNoise, ErrorDiffusionSerpentine, ErrorDiffusionModulated
+- Contour lines: contours — the lines of equal value in any grid (reaction-diffusion, physarum, noise) as complete paths, to stroke with a brush, fill or hatch
 - Halftone: CMYK separation, configurable screening
 - Conformal warp — Log-polar ring mapping using complex plane transformations with bilinear interpolation
 

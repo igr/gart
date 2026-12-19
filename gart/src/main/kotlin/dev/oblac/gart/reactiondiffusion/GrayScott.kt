@@ -12,16 +12,18 @@ package dev.oblac.gart.reactiondiffusion
  * Initial state is the equilibrium `u = 1`, `v = 0`. Perturb by seeding
  * `v > 0` in a small region (see the interface KDoc for recipes).
  *
- * Defaults come from the original `ofxReactionDiffusion` constructor and
- * produce classic coral / mitosis patterns.
+ * Defaults produce classic coral / mitosis patterns. They come from the original
+ * `ofxReactionDiffusion` constructor, but for [Du] and [Dv], which are a bit lower here:
+ * `Du * passes` must stay under 0.207, or the field breaks up into stripes one cell wide
+ * and ends in NaN. The original 0.21 did that after some 1500 steps.
  */
 class GrayScott(
     override val width: Int,
     override val height: Int,
     var feed: Float = 0.037f,
     var kill: Float = 0.06f,
-    var Du: Float = 0.21f,
-    var Dv: Float = 0.105f,
+    var Du: Float = 0.2f,
+    var Dv: Float = 0.1f,
     override var passes: Float = 1.0f,
 ) : ReactionDiffusion {
 

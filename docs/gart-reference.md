@@ -190,6 +190,7 @@ Free functions operating on `Pixels` / `Gartmap`:
 | `floodFill` | `(m: Gartmap, start: Pixel, fillColor: Int, shouldFill: (Int)->Float)` | `pixels/floodFill.kt` |
 | `matchExactColor` / `matchNotColor` / `matchSimilarColor` | predicate builders returning `(Int)->Float` (e.g. `matchSimilarColor(target, tolerance=30)`) | `pixels/floodFill.kt` |
 | `labelRegions` | `(wall: BooleanArray, w, h, label = IntArray(w*h)): Regions` — 4-connected regions between walls. `label` is -1 on a wall, else the region id; ids go in row order of each region's first cell. `Regions.touchesEdge()` flags the regions that are not closed, `sizes()` counts the cells of each region. 3D overload `(wall, nx, ny, nz, label = IntArray(nx*ny*nz)): Regions3` — 6-connected (a shared face, not an edge), cells z fastest, then x, then y (index `(y*nx + x)*nz + z`, as in `Grid3`); `Regions3` has `label`, `count`, `sizes()` | `pixels/regions.kt` |
+| ⭐ `contours` | `(field: FloatArray, w: Int, level: Float, area: Rect = in samples, close: Boolean = false): List<ContourLine>` — the lines where a grid of values is at `level`, as complete polylines (`points`, `closed`, `toPath()`). Any grid: reaction-diffusion, physarum trail, noise, `Jfa` distances. `area` lays it on the page, `close` shuts the lines at the edge for filling and hatching. Blur a speckled field first | `pixels/contours.kt` |
 | `applyGaussianBlur` | `(b: Gartmap)` | `pixels/gaussianBlur.kt` |
 | `applyMotionBlur` | `(b: Gartmap, distance: Int, angle: Angle)` | `pixels/motionBlur.kt` |
 | `makeGray` | `(bitmap: Pixels)` | `pixels/gray.kt` |
@@ -1082,7 +1083,7 @@ an internal double buffer swapped in `step()` — zero allocation per step.
 **`GrayScott.kt`** ⭐ — the flagship. Two species U (substrate) / V (activator):
 ```kotlin
 class GrayScott(width, height,
-    var feed=0.037f, var kill=0.06f, var Du=0.21f, var Dv=0.105f, var passes=1f)
+    var feed=0.037f, var kill=0.06f, var Du=0.2f, var Dv=0.1f, var passes=1f) // keep Du * passes under 0.207, else NaN
 ```
 - read: `u(x,y)`, `v(x,y)`; write: `setU/setV(x,y,value)`
 - seed: `stampU/stampV(cx,cy,radius,value)` (clipped disc) — perturb the `u=1,v=0`
