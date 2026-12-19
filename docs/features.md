@@ -98,6 +98,7 @@ There is really **a lot of features**, and I'm not sure how to organize them, bu
 - Voronoi diagrams
 - HashGrid — Spatial hash for fast neighbor queries
 - Circle packing — CirclePacker
+- Multigrid — tilings that never repeat (Penrose, eight pointed stars, any number of line sets from 3 up) as a list of rhombs
 - Jump Flooding Algorithm — Distance fields, outlinePath, marching squares contour tracing
 
 ## Stippling

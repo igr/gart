@@ -1418,7 +1418,7 @@ pen lines).
   FourWing) appear only in the example sampler, never in a standalone piece.
 ## 8. Spatial Structures, Point Algorithms & 3D
 
-Geometry/spatial toolkits: triangulation & Voronoi, distance fields, stippling, circle packing, spatial hashing, a graph-layout model, a 3D rasterizer/ray renderer, and 2D ray reflection. All 2D point types are `org.jetbrains.skia.Point`; 3D uses `dev.oblac.gart.vector.Vec3` (`vector/vector3.kt`). "UNUSED by art" = no callers under `arts/`/`example/`/`work/`/`media/` (a usability gap).
+Geometry/spatial toolkits: triangulation & Voronoi, distance fields, stippling, circle packing, tilings, spatial hashing, a graph-layout model, a 3D rasterizer/ray renderer, and 2D ray reflection. All 2D point types are `org.jetbrains.skia.Point`; 3D uses `dev.oblac.gart.vector.Vec3` (`vector/vector3.kt`). "UNUSED by art" = no callers under `arts/`/`example/`/`work/`/`media/` (a usability gap).
 
 ### Triangulation & Voronoi
 
@@ -1454,6 +1454,14 @@ Package `stipple`. Public API is 4 top-level functions + `WangTileSet`; `stipple
   - `pack(tries: Int, minRadius = 0f, maxRadius = 900f): List<Circle>` — random scatter loop. Used: fluid, bubbles (holes/bubbub/stripe/stripe2). `gart/.../pack/CirclePacker.kt`
 
 - **`simpleCirclePacker(rect: Rect, attempts: Int = 100_000, minRadius = 5f, maxRadius = 20f, growth = 1, padding = 20, isInside: (Circle) -> Boolean = { true }): List<Circle>`** — O(n²) brute-force grow-and-test packer with a containment predicate; no grid. Used: fluid, bubbles. `gart/.../pack/simpleCirclePacker.kt`
+
+### Tilings
+
+⭐ **`Multigrid(sets: Int, push: List<Double>)`** — tilings with no gaps that never repeat (de Bruijn's multigrid: each crossing of two lines is one rhomb). 4 sets = eight pointed stars, 5 = Penrose rhombs, more sets = more shapes; 3 repeats.
+  - `Multigrid.centered(sets)` looks the same all round its middle; `Multigrid.random(sets, rnd)` is a part from anywhere. With 5 sets both are Penrose.
+  - `tiles(area: Rect, edge: Float, middle: Point = area.center()): List<Rhomb>` — all tiles that touch `area`, sides `edge` px.
+  - `Rhomb`: `shape: Poly4`, `rank: Int` (0 thinnest .. `shapes - 1` fattest), `along: Vec2` (unit, the long diagonal; shade by it and the tiles look like cubes).
+  - A push that grows by one whole step brings the same tiling back, so it loops. All pushes 0 does not work, the tiles overlap. `gart/.../tiling/Multigrid.kt`
 
 ### Spatial hashing
 
