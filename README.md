@@ -972,9 +972,19 @@ A collection of generative art pieces (ordered by name).
   </tr>
   <tr>
     <td width="33%" align="center">
+      <a href="arts/mathy/pulvis-plate.png"><img src="arts/mathy/pulvis-plate_thumb.png" alt="Pulvis Plate" width="100%"/></a>
+      <br><b>Pulvis Plate</b>
+    </td>
+    <td width="33%" align="center">
+      <a href="arts/mathy/pulvis.png"><img src="arts/mathy/pulvis_thumb.png" alt="Pulvis" width="100%"/></a>
+      <br><b>Pulvis</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/mathy/sigillum001.png"><img src="arts/mathy/sigillum001_thumb.png" alt="Sigillum001" width="100%"/></a>
       <br><b>Sigillum001</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/mathy/sigillum003.png"><img src="arts/mathy/sigillum003_thumb.png" alt="Sigillum003" width="100%"/></a>
       <br><b>Sigillum003</b>
@@ -983,16 +993,17 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/mathy/sigillum_sheet_cast.png"><img src="arts/mathy/sigillum_sheet_cast_thumb.png" alt="Sigillum Sheet Cast" width="100%"/></a>
       <br><b>Sigillum Sheet Cast</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/mathy/sigillum.png"><img src="arts/mathy/sigillum_thumb.png" alt="Sigillum" width="100%"/></a>
       <br><b>Sigillum</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/mathy/vinculum.png"><img src="arts/mathy/vinculum_thumb.png" alt="Vinculum" width="100%"/></a>
       <br><b>Vinculum</b>
     </td>
+    <td width="33%"></td>
     <td width="33%"></td>
   </tr>
 </table>
