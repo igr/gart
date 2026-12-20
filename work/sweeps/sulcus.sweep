@@ -1,0 +1,18 @@
+art    = lines.sulcus.SulcusKt
+module = arts:lines
+out    = output/sulcus_sweep
+par    = 2
+thumb  = 320
+size   = 480
+
+[branch one]
+suns = 1
+seed = 1:24
+
+[branch two]
+suns = 2
+seed = 1:24
+
+[branch three]
+suns = 3
+seed = 1:12

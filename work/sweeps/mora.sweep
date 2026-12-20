@@ -1,0 +1,28 @@
+art    = mora.MoraKt
+module = arts:mathy
+out    = output/mora_sweep
+par    = 1
+thumb  = 420
+size   = 500
+ss     = 1
+
+[branch mass]
+mass = 0.001,0.003,0.01,0.02,0.03,0.04
+
+[branch steps]
+steps = 12,24,36,48,72,100
+
+[branch planet]
+zoom = 4
+midx = 1.05
+midy = 0.1
+mass = 0.01,0.04
+
+[branch arm]
+mass = 0.01
+zoom = 12
+midx = 1.32
+midy = -0.12
+
+[branch eye]
+zoom = 3,9
