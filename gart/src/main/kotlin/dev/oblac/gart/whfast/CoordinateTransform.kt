@@ -14,83 +14,36 @@ object CoordinateTransform {
      * Returns Pair<position, velocity>.
      */
     fun toCartesian(elements: OrbitalElements2D): Pair<Vec2, Vec2> {
-        val (a, e, omega, M, mu) = elements
+        val e = elements.e.toDouble()
+        val a = abs(elements.a.toDouble())
+        val mu = elements.mu.toDouble()
 
-        if (e < 1f) {
-            return ellipticToCartesian(a, e, omega, M, mu)
+        // x axis to the periapsis, y axis the way the body goes there
+        val x: Double
+        val y: Double
+        val vx: Double
+        val vy: Double
+        if (e < 1) {
+            val E = KeplerSolver.solveElliptic(elements.M.toDouble(), e)
+            val speed = sqrt(mu / a) / (1 - e * cos(E))
+            x = a * (cos(E) - e)
+            y = a * sqrt(1 - e * e) * sin(E)
+            vx = -speed * sin(E)
+            vy = speed * sqrt(1 - e * e) * cos(E)
         } else {
-            return hyperbolicToCartesian(a, e, omega, M, mu)
+            val H = KeplerSolver.solveHyperbolic(elements.M.toDouble(), e)
+            val speed = sqrt(mu / a) / (e * cosh(H) - 1)
+            x = a * (e - cosh(H))
+            y = a * sqrt(e * e - 1) * sinh(H)
+            vx = -speed * sinh(H)
+            vy = speed * sqrt(e * e - 1) * cosh(H)
         }
-    }
-
-    private fun ellipticToCartesian(
-        a: Float, e: Float, omega: Float, M: Float, mu: Float
-    ): Pair<Vec2, Vec2> {
-        // Solve Kepler's equation for eccentric anomaly
-        val E = KeplerSolver.solveElliptic(M, e)
-
-        // Position in orbital plane (perifocal coordinates)
-        val cosE = cos(E)
-        val sinE = sin(E)
-
-        val x_orb = a * (cosE - e)
-        val y_orb = a * sqrt(1f - e * e) * sinE
-
-        // Radius in orbital plane
-        val r = a * (1f - e * cosE)
-
-        // Simplified velocity calculation
-        val factor = sqrt(mu * a) / r
-        val vx_orbital = -factor * sinE
-        val vy_orbital = factor * sqrt(1f - e * e) * cosE
 
         // Rotate to inertial frame
-        val cosOmega = cos(omega)
-        val sinOmega = sin(omega)
-
-        val x = x_orb * cosOmega - y_orb * sinOmega
-        val y = x_orb * sinOmega + y_orb * cosOmega
-
-        val vx = vx_orbital * cosOmega - vy_orbital * sinOmega
-        val vy = vx_orbital * sinOmega + vy_orbital * cosOmega
-
-        return Pair(Vec2(x, y), Vec2(vx, vy))
-    }
-
-    private fun hyperbolicToCartesian(
-        a: Float, e: Float, omega: Float, M: Float, mu: Float
-    ): Pair<Vec2, Vec2> {
-        // For hyperbolic orbits, a is negative
-        val aAbs = abs(a)
-
-        // Solve hyperbolic Kepler's equation
-        val H = KeplerSolver.solveHyperbolic(M, e)
-
-        val coshH = cosh(H)
-        val sinhH = sinh(H)
-
-        // Position in orbital plane
-        val x_orb = aAbs * (e - coshH)
-        val y_orb = aAbs * sqrt(e * e - 1f) * sinhH
-
-        // Velocity in orbital plane
-        val r = aAbs * (e * coshH - 1f)
-        val factor = sqrt(mu * aAbs) / r
-
-        val vx_orbital = -factor * sinhH
-        val vy_orbital = factor * sqrt(e * e - 1f) * coshH
-
-        // Rotate to inertial frame
-        val cosOmega = cos(omega)
-        val sinOmega = sin(omega)
-
-        val x = x_orb * cosOmega - y_orb * sinOmega
-        val y = x_orb * sinOmega + y_orb * cosOmega
-
-        val vx = vx_orbital * cosOmega - vy_orbital * sinOmega
-        val vy = vx_orbital * sinOmega + vy_orbital * cosOmega
-
-        return Pair(Vec2(x, y), Vec2(vx, vy))
+        val c = cos(elements.omega.toDouble())
+        val s = sin(elements.omega.toDouble())
+        val side = if (elements.prograde) 1.0 else -1.0
+        return Vec2(x * c - side * y * s, x * s + side * y * c) to Vec2(vx * c - side * vy * s, vx * s + side * vy * c)
     }
 
     /**
@@ -102,7 +55,6 @@ object CoordinateTransform {
 
     /**
      * Advance orbital elements by time dt (analytical Kepler propagation).
-     * This is the "drift" step in the Wisdom-Holman integrator.
      */
     fun advanceOrbit(elements: OrbitalElements2D, dt: Float): OrbitalElements2D {
         // Mean motion
@@ -188,7 +140,4 @@ object CoordinateTransform {
 
         return result
     }
-
-    private fun sinh(x: Float): Float = (exp(x) - exp(-x)) / 2f
-    private fun cosh(x: Float): Float = (exp(x) + exp(-x)) / 2f
 }

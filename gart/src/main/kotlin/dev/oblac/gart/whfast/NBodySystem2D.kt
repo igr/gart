@@ -7,43 +7,47 @@ import kotlin.math.PI
  * High-level wrapper for N-body simulation using the Wisdom-Holman integrator.
  * Manages the simulation state and provides convenient methods for setup and evolution.
  *
+ * Add a central body first: it stays at the origin, and everything is seen from it. A system without
+ * one works too (see [figureEight]), then all bodies move. [WHIntegrator2D] says how long a step can be.
+ *
  * @param G Gravitational constant (default: 1 for normalized units)
  */
 class NBodySystem2D(
     val G: Float = 1f
 ) {
-    private val integrator = WHIntegrator2D(G)
-    private val _bodies = mutableListOf<Body2D>()
+    private var orbits = Orbits(emptyList(), G.toDouble())
+    private var clock = 0.0
 
     /** Current time in the simulation */
-    var time: Float = 0f
-        private set
+    val time: Float get() = clock.toFloat()
 
     /** Read-only list of bodies */
-    val bodies: List<Body2D> get() = _bodies.toList()
+    val bodies: List<Body2D> get() = orbits.bodies()
 
     /** Number of bodies in the system */
-    val size: Int get() = _bodies.size
+    val size: Int get() = orbits.size
 
     /** Total mass of the system */
-    val totalMass: Float get() = _bodies.sumOf { it.mass.toDouble() }.toFloat()
+    val totalMass: Float get() = bodies.sumOf { it.mass.toDouble() }.toFloat()
 
-    /** Total energy (kinetic + potential) */
-    val energy: Float get() = WHIntegrator2D.totalEnergy(_bodies, G)
+    /** Total energy (kinetic + potential), seen from the center of mass. It stays the same. */
+    val energy: Float get() = orbits.energy().toFloat()
 
-    /** Total angular momentum (scalar in 2D) */
-    val angularMomentum: Float get() = WHIntegrator2D.totalAngularMomentum(_bodies)
+    /** Total angular momentum (scalar in 2D) round the center of mass. It stays the same. */
+    val angularMomentum: Float get() = orbits.spin().toFloat()
 
     /** Center of mass position */
-    val centerOfMass: Vec2 get() = WHIntegrator2D.centerOfMass(_bodies)
+    val centerOfMass: Vec2 get() = WHIntegrator2D.centerOfMass(bodies)
+
+    private fun use(bodies: List<Body2D>): NBodySystem2D {
+        orbits = Orbits(bodies, G.toDouble())
+        return this
+    }
 
     /**
      * Add a central body (star) at the origin.
      */
-    fun addCentralBody(mass: Float, name: String = "Star"): NBodySystem2D {
-        _bodies.add(0, Body2D.atOrigin(mass, name))
-        return this
-    }
+    fun addCentralBody(mass: Float, name: String = "Star") = use(listOf(Body2D.atOrigin(mass, name)) + bodies)
 
     /**
      * Add a body with explicit position and velocity.
@@ -53,10 +57,7 @@ class NBodySystem2D(
         velocity: Vec2,
         mass: Float,
         name: String = ""
-    ): NBodySystem2D {
-        _bodies.add(Body2D(position, velocity, mass, name))
-        return this
-    }
+    ) = use(bodies + Body2D(position, velocity, mass, name))
 
     /**
      * Add a body in a circular orbit at the given distance from the central body.
@@ -68,14 +69,9 @@ class NBodySystem2D(
         prograde: Boolean = true,
         name: String = ""
     ): NBodySystem2D {
-        require(_bodies.isNotEmpty()) { "Add central body first" }
+        require(size > 0) { "Add central body first" }
 
-        val centralMass = _bodies[0].mass
-        val position = Vec2.of(dev.oblac.gart.angle.Radians(startAngle)) * distance
-        val body = Body2D.circularOrbit(position, mass, centralMass, G, prograde, name)
-
-        _bodies.add(body)
-        return this
+        return use(bodies + Body2D.circularOrbit(Vec2.of(startAngle) * distance, mass, bodies[0].mass, G, prograde, name))
     }
 
     /**
@@ -87,60 +83,67 @@ class NBodySystem2D(
         name: String = ""
     ): NBodySystem2D {
         val (position, velocity) = CoordinateTransform.toCartesian(elements)
-        _bodies.add(Body2D(position, velocity, mass, name))
-        return this
+        return use(bodies + Body2D(position, velocity, mass, name))
     }
 
     /**
      * Advance the simulation by one time step.
      */
-    fun step(dt: Float, scheme: WHIntegrator2D.Scheme = WHIntegrator2D.Scheme.DKD) {
-        if (_bodies.size < 2) return
-
-        val newBodies = integrator.step(_bodies, dt, scheme)
-        _bodies.clear()
-        _bodies.addAll(newBodies)
-        time += dt
-    }
+    fun step(dt: Float, scheme: WHIntegrator2D.Scheme = WHIntegrator2D.Scheme.DKD) = advance(dt, 1, scheme)
 
     /**
-     * Advance the simulation by multiple time steps.
+     * Advance the simulation by multiple time steps. A negative [dt] goes back in time.
      */
     fun advance(dt: Float, steps: Int, scheme: WHIntegrator2D.Scheme = WHIntegrator2D.Scheme.DKD) {
-        repeat(steps) {
-            step(dt, scheme)
-        }
+        orbits.advance(dt.toDouble(), steps, scheme)
+        clock += steps * dt.toDouble()
     }
 
     /**
      * Advance until a specific time is reached.
      */
     fun advanceTo(targetTime: Float, dt: Float, scheme: WHIntegrator2D.Scheme = WHIntegrator2D.Scheme.DKD) {
-        while (time < targetTime) {
-            val actualDt = minOf(dt, targetTime - time)
-            step(actualDt, scheme)
-        }
+        val left = targetTime - clock
+        if (left <= 0) return
+        advance(dt, (left / dt).toInt(), scheme)
+        // the last step is shorter
+        orbits.advance(targetTime - clock, 1, scheme)
+        clock = targetTime.toDouble()
+    }
+
+    /**
+     * Advance the simulation like [advance] does, and remember the way of the bodies for dust to follow:
+     * ```
+     * val track = system.track(0.05f, 1000)
+     * val grain = track.grain(0.7, angle)
+     * track.carry(grain)
+     * ```
+     * Only for a system with a central body.
+     */
+    fun track(dt: Float, steps: Int): Track {
+        require(orbits.centered) { "dust needs a central body" }
+        val track = Track(orbits, G.toDouble(), dt.toDouble(), steps)
+        clock += track.time
+        return track
     }
 
     /**
      * Get orbital elements for a specific body (relative to central body).
      */
     fun getOrbitalElements(bodyIndex: Int): OrbitalElements2D? {
-        if (bodyIndex <= 0 || bodyIndex >= _bodies.size) return null
+        if (bodyIndex <= 0 || bodyIndex >= size) return null
 
-        val body = _bodies[bodyIndex]
-        val centralMass = _bodies[0].mass
-        val mu = G * (centralMass + body.mass)
-
-        return OrbitalElements2D.fromCartesian(body.position, body.velocity, mu)
+        val first = bodies[0]
+        val body = bodies[bodyIndex]
+        return OrbitalElements2D.fromCartesian(body.position - first.position, body.velocity - first.velocity, G * (first.mass + body.mass))
     }
 
     /**
      * Clear all bodies and reset time.
      */
     fun reset() {
-        _bodies.clear()
-        time = 0f
+        use(emptyList())
+        clock = 0.0
     }
 
     /**
@@ -152,9 +155,8 @@ class NBodySystem2D(
      * Restore from a snapshot.
      */
     fun restore(snapshot: List<Body2D>, time: Float = 0f) {
-        _bodies.clear()
-        _bodies.addAll(snapshot)
-        this.time = time
+        use(snapshot)
+        clock = time.toDouble()
     }
 
     companion object {
@@ -203,7 +205,8 @@ class NBodySystem2D(
         }
 
         /**
-         * Create a three-body figure-8 orbit (special stable solution).
+         * Create a three-body figure-8 orbit (special stable solution). No body is in the middle, so it
+         * needs short steps: 0.005 is fine. One round takes 6.3259.
          */
         fun figureEight(G: Float = 1f): NBodySystem2D {
             // Chenciner-Montgomery figure-8 solution (normalized)
@@ -213,8 +216,8 @@ class NBodySystem2D(
             val vy3 = -0.86473146f
 
             return NBodySystem2D(G).apply {
-                addBody(Vec2(-x1, y1), Vec2(vx3 / 2f, vy3 / 2f), 1f, "Body1")
-                addBody(Vec2(x1, -y1), Vec2(vx3 / 2f, vy3 / 2f), 1f, "Body2")
+                addBody(Vec2(x1, y1), Vec2(vx3 / 2f, vy3 / 2f), 1f, "Body1")
+                addBody(Vec2(-x1, -y1), Vec2(vx3 / 2f, vy3 / 2f), 1f, "Body2")
                 addBody(Vec2.ZERO, Vec2(-vx3, -vy3), 1f, "Body3")
             }
         }

@@ -84,7 +84,7 @@ There is really **a lot of features**, and I'm not sure how to organize them, bu
 - Attractors (18): Lorenz, Lorenz84, Clifford, Rossler, Duffing, Thomas, Chen, Sprott, Langford-Aizawa, Halvorsen,
   Rabinovitch-Fabrikant, Dadras, Four-Wing, Symmetric Icon, Three-Scroll, Cubic, Quadratic, Peter de Jong
 - N-body: BarnesHut simulation, QuadTree, GravityParticles (10^6+)
-- Orbital mechanics (WHFast): Wisdom-Holman integrator, Kepler solver, orbital elements
+- Orbital mechanics (WHFast): Wisdom-Holman integrator for planets round a star, also back in time; dust that follows them, millions of grains on all cores; Kepler solver, orbital elements
 - Fluid dynamics: Navier-Stokes solver, Lattice Boltzmann, FluidSolver with particle rendering
 - Cellular automata: Elementary rules, Belousov-Zhabotinsky reaction
 - Reaction-diffusion (continuous): Gray-Scott, FitzHugh-Nagumo, Belousov-Zhabotinsky continuous, with 5-stop gradient coloring

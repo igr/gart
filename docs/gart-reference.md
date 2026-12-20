@@ -1272,7 +1272,7 @@ in `arts/sun/Sun.kt`. All fluid solvers are in active use.
 
 ### 7.8 N-body & gravitational
 
-Three approaches: Barnes-Hut (many bodies), WHFAST (few, high accuracy), and
+Three approaches: Barnes-Hut (many bodies), WHFAST (few bodies and dust, high accuracy), and
 Gravitron (geometric line-bending, not a sim).
 
 **`nbody/` — Barnes-Hut** ⭐
@@ -1294,25 +1294,33 @@ Gravitron (geometric line-bending, not a sim).
   `build(particles, bounds)`, `computeAcceleration(px,py,particleIdx,theta,G,
   softening): Pair<Float,Float>`, `val size/root`. Internal to the sim.
 
-**`whfast/` — Wisdom-Holman symplectic integrator** (orbital mechanics, few bodies)
-- **`NBodySystem2D.kt`** — high-level manager. `class NBodySystem2D(G=1f)`.
-  `addCentralBody(mass,name)`, `addBody(...)`, `addCircularOrbit(...)`,
-  `addFromElements(...)`; `step(dt, scheme=DKD)`, `advance(dt,steps,scheme)`,
-  `advanceTo(targetTime,...)`; `bodies`, `size`, `time`, `totalMass`,
-  `getOrbitalElements(i)`, `snapshot()/restore()`, `reset()`. Companions
-  `innerSolarSystem()`, `twoBody(...)`, `figureEight()`.
-- **`WHIntegrator2D.kt`** — core integrator. `class WHIntegrator2D(G=1f,
-  corrector=true)`, `enum Scheme{DKD,KDK}`. `step(...)`, `integrate(...)`,
+**`whfast/` — Wisdom-Holman symplectic integrator** (orbital mechanics: a heavy body,
+a few light ones, and any amount of dust)
+- **`NBodySystem2D.kt`** ⭐ — high-level manager. `class NBodySystem2D(G=1f)`.
+  `addCentralBody(mass,name)` (first: it stays at the origin and everything is seen
+  from it), `addBody(...)`, `addCircularOrbit(...)`, `addFromElements(...)`;
+  `step(dt, scheme=DKD)`, `advance(dt,steps,scheme)` (a negative `dt` goes back in
+  time), `advanceTo(targetTime,...)`, `track(dt,steps)`; `bodies`, `size`, `time`,
+  `totalMass`, `energy`, `getOrbitalElements(i)`, `snapshot()/restore()`, `reset()`.
+  Companions `innerSolarSystem()`, `twoBody(...)`, `figureEight()` (no central body).
+  The state is in doubles, so the energy error does not grow with time.
+- **`Track.kt`** ⭐ — dust: `system.track(dt, steps)` moves the system and remembers the
+  way of the bodies. `track.grain(distance, angle)` is a grain on a round orbit,
+  `track.carry(grain, from, to)` moves it, `track.at(step, body)` says where a body
+  was. Grains have no mass, so each one goes by itself: run them on all cores
+  (about 57 million grain steps a second on 6 cores with one planet).
+- **`Grain.kt`** — one place and speed in doubles: `position`, `velocity`, `distance`, `angle`.
+- **`WHIntegrator2D.kt`** — the same steps on plain `List<Body2D>`.
+  `class WHIntegrator2D(G=1f)`, `enum Scheme{DKD,KDK}`. `step(...)`, `integrate(...)`,
   `integrateWithHistory(...)`; companion `totalEnergy/totalAngularMomentum/
-  centerOfMass/centerOfMassVelocity`. Splits Hamiltonian into analytic Kepler
-  drift + interaction kicks; excellent long-term energy conservation.
+  centerOfMass/centerOfMassVelocity`. 20 steps for the shortest round are enough.
 - **`Body2D.kt`** — `data class Body2D(position: Vec2, velocity: Vec2, mass, name)`
   with `kineticEnergy`, `drift/kick/withPosition/...` and companions
   `atOrigin`, `circularOrbit`.
-- **`OrbitalElements2D.kt`** — `data class (a,e,omega,M,mu)` Keplerian elements;
+- **`OrbitalElements2D.kt`** — `data class (a,e,omega,M,mu,prograde)` Keplerian elements;
   `period`, `fromCartesian(...)`, `circular(...)`.
 - **`KeplerSolver.kt`** — `object`: `solveElliptic/solveHyperbolic(M,e)`
-  (Newton-Raphson + Danby starter), `eccentricToTrue`, `radiusFromTrue`, etc.
+  (Newton-Raphson, floats or doubles), `eccentricToTrue`, `radiusFromTrue`, etc.
 - **`CoordinateTransform.kt`** — `object`: `toCartesian/toOrbitalElements`,
   `advanceOrbit`, `toJacobi/fromJacobi`.
 - **`whfast.kt`** — package doc only (file index, no code).
@@ -1323,10 +1331,11 @@ and returns the continuing `Line` (or null). `applyTo(line: Line, path: PathBuil
 A geometric "gravity lens" for path drawing.
 
 **Usage:** `BarnesHutSimulation` in `arts/orbitr/Orbirt.kt`; `Gravitron` in
-`example/ExampleGravitron.kt` + `arts/lines/swing2/Swing2.kt`. **WHFAST is UNUSED
-by finished art** (only `example/ExampleWhfast.kt`) — a polished symplectic
-orbital engine waiting for a sketch. `GravityParticles`/`QuadTree` are only used
-internally by Barnes-Hut.
+`example/ExampleGravitron.kt` + `arts/lines/swing2/Swing2.kt`; WHFAST with dust in
+`arts/lines/sulcus/Sulcus.kt` (lines of dust that small suns pull into waves) and
+`arts/mathy/mora/Mora.kt` (one grain per pixel), without dust in
+`example/ExampleWhfast.kt`. `GravityParticles`/`QuadTree` are only used internally by
+Barnes-Hut.
 
 ---
 
@@ -1418,7 +1427,6 @@ pen lines).
 
 #### Gaps / opportunities (unused by finished art)
 - `BelousovZhabotinskyContinuous` (continuous BZ spirals) — example only.
-- WHFAST orbital system (`NBodySystem2D` / `WHIntegrator2D`) — example only.
 - `walker/*` Brownian/momentum walkers — referenced nowhere.
 - `particle/Particle` value type — referenced nowhere.
 - Several attractors (Lorenz84, RabinovichFabrikant, ThreeScrollUnified, Sprott,
@@ -1606,5 +1614,5 @@ The catalogue surfaced powerful primitives **with no finished art piece** — st
 - **`GrayScott`** reaction-diffusion (`reactiondiffusion/`) — Turing patterns; `renderTo(Gartmap, ColorRamp)` built in. Siblings `FitzHughNagumo`, `BelousovZhabotinskyContinuous` likewise unused.
 - The **strange-attractor zoo** beyond the corona maps — 17 attractors in `attractor/` (Clifford/De Jong used by corona; Lorenz, Thomas, Halvorsen, etc. unused as stills).
 - **`stippleVoronoi`** + Lloyd relaxation (`stipple/`), **`CirclePacker`** (`pack/`), **`Delaunay`/Voronoi** (`triangulation/`), **`dynagraph`** force-directed layout — graphic/structural aesthetics barely touched.
-- **WHFAST** symplectic orbital integrator (`whfast/`) and **`physarum`** slime-mold — only in `example/` demos.
+- **`physarum`** slime-mold — only in `example/` demos.
 - **`brush/`** stamped-media strokes (§6) — `drawBrush` with the pencil/charcoal/marker presets, `Wobble` fields, `drawBrushHatch`, `drawWatercolor` washes, `drawBristles` wide bristle strokes on a `Spine`.

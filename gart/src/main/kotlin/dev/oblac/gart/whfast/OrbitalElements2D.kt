@@ -9,15 +9,17 @@ import kotlin.math.*
  * @param a Semi-major axis (negative for hyperbolic orbits)
  * @param e Eccentricity (0 = circular, 0 < e < 1 = ellipse, e = 1 = parabola, e > 1 = hyperbola)
  * @param omega Argument of periapsis (longitude of perihelion in 2D)
- * @param M Mean anomaly
+ * @param M Mean anomaly. It grows with time, whichever way the body goes
  * @param mu Gravitational parameter (G * (M1 + M2))
+ * @param prograde True when the body goes round from +x to +y
  */
 data class OrbitalElements2D(
     val a: Float,
     val e: Float,
     val omega: Float,
     val M: Float,
-    val mu: Float
+    val mu: Float,
+    val prograde: Boolean = true
 ) {
     /**
      * Orbital period for elliptical orbits
@@ -52,66 +54,45 @@ data class OrbitalElements2D(
     /**
      * Specific angular momentum magnitude
      */
-    val angularMomentum: Float get() = sqrt(mu * a * abs(1f - e * e))
+    val angularMomentum: Float get() = sqrt(mu * a * (1f - e * e))
 
     companion object {
         /**
          * Create orbital elements from Cartesian state vectors.
          */
         fun fromCartesian(position: Vec2, velocity: Vec2, mu: Float): OrbitalElements2D {
-            val r = position.length()
-            val v = velocity.length()
+            val x = position.x.toDouble()
+            val y = position.y.toDouble()
+            val vx = velocity.x.toDouble()
+            val vy = velocity.y.toDouble()
+            val r = hypot(x, y)
+            val v2 = vx * vx + vy * vy
+            val outward = x * vx + y * vy
+            val prograde = x * vy - y * vx >= 0
 
-            // Specific angular momentum (scalar in 2D, z-component of cross product)
-            val h = position.cross(velocity)
-
-            // Eccentricity vector
-            val evx = (v * v / mu - 1f / r) * position.x - (position.dot(velocity) / mu) * velocity.x
-            val evy = (v * v / mu - 1f / r) * position.y - (position.dot(velocity) / mu) * velocity.y
-            val eVec = Vec2(evx, evy)
-            val e = eVec.length()
+            // Eccentricity vector: it points to the periapsis, and its length is e
+            val ex = (v2 / mu - 1 / r) * x - outward / mu * vx
+            val ey = (v2 / mu - 1 / r) * y - outward / mu * vy
+            val e = hypot(ex, ey)
 
             // Semi-major axis from vis-viva equation
-            val a = 1f / (2f / r - v * v / mu)
+            val a = 1 / (2 / r - v2 / mu)
 
-            // Argument of periapsis
-            val omega = if (e > 1e-8f) {
-                atan2(eVec.y, eVec.x)
-            } else {
-                0f // Circular orbit, omega is undefined
-            }
-
-            // True anomaly
-            val nu = if (e > 1e-8f) {
-                val cosNu = eVec.dot(position) / (e * r)
-                val sinNu = h / (e * r * sqrt(mu / abs(a * (1f - e * e)))) *
-                    (position.dot(velocity) / r)
-                atan2(sinNu, cosNu.coerceIn(-1f, 1f))
-            } else {
-                // Circular orbit: use position angle
-                atan2(position.y, position.x)
-            }
+            // True anomaly: from the periapsis to the body, the way it goes. A circle has no periapsis, so
+            // there it counts from the x axis
+            val ahead = if (e > 0) atan2(ex * y - ey * x, ex * x + ey * y) else atan2(y, x)
+            val nu = if (prograde) ahead else -ahead
 
             // Mean anomaly from true anomaly
-            val M = if (e < 1f) {
-                // Elliptic orbit
-                val E = atan2(
-                    sqrt(1f - e * e) * sin(nu),
-                    e + cos(nu)
-                )
-                var meanAnomaly = E - e * sin(E)
-                // Normalize to [0, 2π)
-                while (meanAnomaly < 0) meanAnomaly += 2f * PI.toFloat()
-                while (meanAnomaly >= 2f * PI.toFloat()) meanAnomaly -= 2f * PI.toFloat()
-                meanAnomaly
+            val M = if (e < 1) {
+                val E = 2 * atan2(sqrt(1 - e) * sin(nu / 2), sqrt(1 + e) * cos(nu / 2))
+                (E - e * sin(E)).mod(2 * PI)
             } else {
-                // Hyperbolic orbit
-                val sinhH = sqrt(e * e - 1f) * sin(nu) / (1f + e * cos(nu))
-                val H = asinh(sinhH)
+                val H = 2 * atanh(sqrt((e - 1) / (e + 1)) * tan(nu / 2))
                 e * sinh(H) - H
             }
 
-            return OrbitalElements2D(a, e, omega, M, mu)
+            return OrbitalElements2D(a.toFloat(), e.toFloat(), atan2(ey, ex).toFloat(), M.toFloat(), mu, prograde)
         }
 
         /**
@@ -128,6 +109,3 @@ data class OrbitalElements2D(
         }
     }
 }
-
-private fun asinh(x: Float): Float = ln(x + sqrt(x * x + 1))
-private fun sinh(x: Float): Float = (exp(x) - exp(-x)) / 2f

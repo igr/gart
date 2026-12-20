@@ -5,7 +5,7 @@ import kotlin.math.sqrt
 
 /**
  * Represents a celestial body in 2D space.
- * Position and velocity are in Jacobi coordinates relative to the center of mass.
+ * In a system with a central body, position and velocity are seen from that body.
  *
  * @param position Position vector (x, y)
  * @param velocity Velocity vector (vx, vy)
@@ -85,7 +85,7 @@ data class Body2D(
             name: String = ""
         ): Body2D {
             val r = position.length()
-            val speed = sqrt(G * centralMass / r)
+            val speed = sqrt(G * (centralMass + mass) / r)
             // Velocity perpendicular to position vector
             val direction = if (prograde) 1f else -1f
             val velocity = position.perpendicular().normalize() * speed * direction
