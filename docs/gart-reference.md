@@ -190,7 +190,7 @@ Free functions operating on `Pixels` / `Gartmap`:
 | `floodFill` | `(m: Gartmap, start: Pixel, fillColor: Int, shouldFill: (Int)->Float)` | `pixels/floodFill.kt` |
 | `matchExactColor` / `matchNotColor` / `matchSimilarColor` | predicate builders returning `(Int)->Float` (e.g. `matchSimilarColor(target, tolerance=30)`) | `pixels/floodFill.kt` |
 | `labelRegions` | `(wall: BooleanArray, w, h, label = IntArray(w*h)): Regions` — 4-connected regions between walls. `label` is -1 on a wall, else the region id; ids go in row order of each region's first cell. `Regions.touchesEdge()` flags the regions that are not closed, `sizes()` counts the cells of each region. 3D overload `(wall, nx, ny, nz, label = IntArray(nx*ny*nz)): Regions3` — 6-connected (a shared face, not an edge), cells z fastest, then x, then y (index `(y*nx + x)*nz + z`, as in `Grid3`); `Regions3` has `label`, `count`, `sizes()` | `pixels/regions.kt` |
-| ⭐ `contours` | `(field: FloatArray, w: Int, level: Float, area: Rect = in samples, close: Boolean = false): List<ContourLine>` — the lines where a grid of values is at `level`, as complete polylines (`points`, `closed`, `toPath()`). Any grid: reaction-diffusion, physarum trail, noise, `Jfa` distances. `area` lays it on the page, `close` shuts the lines at the edge for filling and hatching. Blur a speckled field first | `pixels/contours.kt` |
+| ⭐ `contours` | `(field: FloatArray, w: Int, level: Float, area: Rect = in samples, close: Boolean = false): List<ContourLine>` — the lines where a grid of values is at `level`, as complete polylines (`points`, `closed`, `toPath()`). Any grid: reaction-diffusion, physarum trail, noise, `Jfa` distances. `area` lays it on the page, `close` shuts the lines at the edge for filling and hatching. Blur a speckled field first. Demo: `example/.../ExampleContours.kt` | `pixels/contours.kt` |
 | `applyGaussianBlur` | `(b: Gartmap)` | `pixels/gaussianBlur.kt` |
 | `applyMotionBlur` | `(b: Gartmap, distance: Int, angle: Angle)` | `pixels/motionBlur.kt` |
 | `makeGray` | `(bitmap: Pixels)` | `pixels/gray.kt` |
@@ -548,6 +548,12 @@ Package `dev.oblac.gart.flow2`. The old `dev.oblac.gart.flow` classes are deprec
 - Lines shorter than `minLength` are dropped and their space is free again. `dTest` below `dSep` gives longer lines (half = long lines, near `dSep` = short lines, even gaps). Needs `step <= dTest <= dSep`.
 - **`Streamline`** — `points: List<Point>` in flow order; `clearance: FloatArray` — per point, the distance to the nearest other line, capped at `dSep`; `fun taper(i: Int): Float` — width factor, 1 in the open down to 0 where the line stopped next to another (`(clearance - dTest) / (dSep - dTest)` in 0..1, and 1 everywhere when `dTest == dSep`); `length: Float`; `fun toPath(): Path`.
 - File: `flow2/Streamlines.kt`
+
+**⭐ `smear`** — line integral convolution: the flow as a texture, one value per pixel (rows of `d.w`).
+- `fun VectorField.smear(d: Dimension, seed: Int, reach: Float, grain: Float = 1f, step: Float = 1f): FloatArray` — noise smeared `reach` px both ways along the flow, in 0..1 round 0.5. Long `reach` = silk, `grain` from about 5 px = bands like ink. For a print scale the field, `reach`, `grain` and `step` together, then it is the same picture.
+- `fun VectorField.smear(field: FloatArray, w: Int, reach: Float, step: Float = 1f): FloatArray` — smears your own grid (physarum trail, tones of a picture). The values keep their scale.
+- Shine of brushed metal: brighten where the flow runs across the light, `abs(v.cross(light)) / v.length()` to a power of 2 to 5. Bake a slow field first, with `reach` as the margin.
+- Demo: `example/.../ExampleSmear.kt`. File: `flow2/smear.kt`
 
 ### Old flow classes (`dev.oblac.gart.flow`, deprecated)
 
@@ -1417,6 +1423,15 @@ pen lines).
 - `particle/Particle` value type — referenced nowhere.
 - Several attractors (Lorenz84, RabinovichFabrikant, ThreeScrollUnified, Sprott,
   FourWing) appear only in the example sampler, never in a standalone piece.
+### 7.11 Möbius maps (limit sets)
+
+Package `mobius`. Two maps applied over and over pile their points up on one shape. The maps touch, and it is lace of circles, or they are loose, and it is one line.
+
+- ⭐ `mobiusLace(p: Int, q: Int, rim: Circle, smallest: Float = 1f): List<Circle>` — circles that touch and never overlap inside `rim`, the biggest first, down to `smallest` px. One picture for each fraction from 0 to 1, q up to 60: 0/1 is the Apollonian gasket, 1/15 has double spirals, 3/10 is an even packing. At screen size about 0.1 s, at 6000 px 5 to 20 s.
+- ⭐ `mobiusLine(ta: Complex, tb: Complex, area: Rect, detail: Float = 1f, patience = 1_000_000): List<Point>?` — one closed line, fitted into `area`. The two traces are the knobs, good ones are near 2 (1.91 + 0.05i twice). Null when the pair never settles, so a sweep can skip it.
+- `Mobius(a, b, c, d)` — the map `(a z + b) / (c z + d)`: `f(z)`, `f * g` (first g), `inverse()`, `trace`, `sink()`.
+- Demo: `example/.../ExampleMobius.kt`. `gart/.../mobius/`
+
 ## 8. Spatial Structures, Point Algorithms & 3D
 
 Geometry/spatial toolkits: triangulation & Voronoi, distance fields, stippling, circle packing, tilings, spatial hashing, a graph-layout model, a 3D rasterizer/ray renderer, and 2D ray reflection. All 2D point types are `org.jetbrains.skia.Point`; 3D uses `dev.oblac.gart.vector.Vec3` (`vector/vector3.kt`). "UNUSED by art" = no callers under `arts/`/`example/`/`work/`/`media/` (a usability gap).
@@ -1462,7 +1477,7 @@ Package `stipple`. Public API is 4 top-level functions + `WangTileSet`; `stipple
   - `Multigrid.centered(sets)` looks the same all round its middle; `Multigrid.random(sets, rnd)` is a part from anywhere. With 5 sets both are Penrose.
   - `tiles(area: Rect, edge: Float, middle: Point = area.center()): List<Rhomb>` — all tiles that touch `area`, sides `edge` px.
   - `Rhomb`: `shape: Poly4`, `rank: Int` (0 thinnest .. `shapes - 1` fattest), `along: Vec2` (unit, the long diagonal; shade by it and the tiles look like cubes).
-  - A push that grows by one whole step brings the same tiling back, so it loops. All pushes 0 does not work, the tiles overlap. `gart/.../tiling/Multigrid.kt`
+  - A push that grows by one whole step brings the same tiling back, so it loops. All pushes 0 does not work, the tiles overlap. Demo: `example/.../ExampleMultigrid.kt`. `gart/.../tiling/Multigrid.kt`
 
 ### Spatial hashing
 

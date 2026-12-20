@@ -88,7 +88,7 @@ There is really **a lot of features**, and I'm not sure how to organize them, bu
 - Fluid dynamics: Navier-Stokes solver, Lattice Boltzmann, FluidSolver with particle rendering
 - Cellular automata: Elementary rules, Belousov-Zhabotinsky reaction
 - Reaction-diffusion (continuous): Gray-Scott, FitzHugh-Nagumo, Belousov-Zhabotinsky continuous, with 5-stop gradient coloring
-- Flow fields (`flow2`): VectorField (angles, curl, vortex; baked grids with bilinear reads), Euler/RK2/RK4 tracing by direction or velocity, moving point crowds, evenly-spaced streamlines with per-point clearance for tapering, debug arrows (old `flow` package deprecated)
+- Flow fields (`flow2`): VectorField (angles, curl, vortex; baked grids with bilinear reads), Euler/RK2/RK4 tracing by direction or velocity, moving point crowds, evenly-spaced streamlines with per-point clearance for tapering, smear (line integral convolution: noise or any grid smeared along the flow, a grain like silk or brushed metal), debug arrows (old `flow` package deprecated)
 - Particles: Particle system, Gravitron
 - Box2D integration (gart-box2d module): JBox2D rigid body and particle physics, createContainer, World.particles()
 
@@ -135,6 +135,7 @@ There is really **a lot of features**, and I'm not sure how to organize them, bu
 ## Generators
 
 - Spirograph, harmonograph, midpoint displacement (terrain)
+- Möbius maps: mobiusLace (a disc of circles that touch, in spirals and rosettes, one for each fraction), mobiusLine (one closed, endlessly curled line from two complex numbers)
 
 ## Hot Reload
 
