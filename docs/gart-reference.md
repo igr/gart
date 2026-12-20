@@ -1370,7 +1370,7 @@ obstacles fatter than `segmentLength`) and roots aren't checked.
   `tipCounts(): IntArray` = subtree tip count per node (Murray-law widths, flow).
 - Uniform grid keyed by `attractionDistance` internally; keep `killDistance` below it.
 
-**Usage:** `example/ExampleSpaceColonization.kt` (open vs closed side by side).
+**Usage:** `example/ExampleSpaceColonization.kt` (open vs closed side by side); `arts/layers/lacer/Lacer.kt` (the branches are never drawn: stripes of equal way from the roots, fast along a branch and slow beside it).
 `arts/cell/src/nervure/Nervure.kt` predates it with a private open-venation engine
 (phototropism + curl baked in) — left untouched, seeded output.
 

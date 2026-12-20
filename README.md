@@ -691,6 +691,10 @@ A collection of generative art pieces (ordered by name).
 <table width="100%">
   <tr>
     <td width="33%" align="center">
+      <a href="arts/layers/lacer.png"><img src="arts/layers/lacer_thumb.png" alt="Lacer" width="100%"/></a>
+      <br><b>Lacer</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/layers/plica.png"><img src="arts/layers/plica_thumb.png" alt="Plica" width="100%"/></a>
       <br><b>Plica</b>
     </td>
@@ -698,12 +702,12 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/layers/relief2.png"><img src="arts/layers/relief2_thumb.png" alt="Relief2" width="100%"/></a>
       <br><b>Relief2</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/layers/relief.png"><img src="arts/layers/relief_thumb.png" alt="Relief" width="100%"/></a>
       <br><b>Relief</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/layers/sabulum.png"><img src="arts/layers/sabulum_thumb.png" alt="Sabulum" width="100%"/></a>
       <br><b>Sabulum</b>
@@ -712,10 +716,14 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/layers/strata.png"><img src="arts/layers/strata_thumb.png" alt="Strata" width="100%"/></a>
       <br><b>Strata</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/layers/undula.png"><img src="arts/layers/undula_thumb.png" alt="Undula" width="100%"/></a>
       <br><b>Undula</b>
     </td>
+    <td width="33%"></td>
+    <td width="33%"></td>
   </tr>
 </table>
 
@@ -1961,4 +1969,4 @@ A collection of generative art pieces (ordered by name).
 
 ---
 
-🖼️ **347 works** across **46 collections** — and counting.
+🖼️ **348 works** across **46 collections** — and counting.
