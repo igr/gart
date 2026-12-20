@@ -29,6 +29,7 @@ object BwColors {
     const val stonePaper = 0xFFE9E7DF.toInt()
     const val ivoryPaper = 0xFFFAF7EF.toInt()
     const val creamPaper = 0xFFF6F0DE.toInt()
+    const val strawPaper = 0xFFEFE3C8.toInt()
 
     val dark01 = 0xFF18191A.toInt()
     val dark02 = 0xFF242526.toInt()
