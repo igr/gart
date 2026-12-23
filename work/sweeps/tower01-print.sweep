@@ -1,0 +1,5 @@
+art    = pixelmania.tower.TowerKt
+module = arts:pixelmania
+out    = output/print/tower01
+sheet  = off
+size   = 6000

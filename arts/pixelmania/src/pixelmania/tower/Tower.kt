@@ -1,14 +1,17 @@
 package pixelmania.tower
 
 import dev.oblac.gart.Dimension
-import dev.oblac.gart.Drawing
 import dev.oblac.gart.Gart
-import dev.oblac.gart.Gartvas
 import dev.oblac.gart.color.CssColors
 import dev.oblac.gart.color.gradientOf
 import dev.oblac.gart.gfx.*
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import dev.oblac.gart.math.GaussianFunction
 import dev.oblac.gart.math.rndf
+import dev.oblac.gart.math.seededRandom
 import dev.oblac.gart.shader.createNoiseGrain2Filter
 import org.jetbrains.skia.*
 import org.jetbrains.skia.Shader.Companion.makeLinearGradient
@@ -16,28 +19,26 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-fun main() {
-    val gart = Gart.of("tower", 1024, 1024)
+private val size = pi("size", 1024, 256..16384) // px a side. tower01-print.sweep makes it big
+private val seed = pi("seed", -1336334275)      // how far each slice leans
+private val out = ps("out", "tower")
+
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("tower", size, size)
     println(gart)
 
-    val w = gart.window()
     val g = gart.gartvas()
-    val draw = MyDraw(g)
+    draw(g.canvas, Dimension(1024, 1024), size / 1024f)
 
-    g.draw(draw)
-    gart.saveImage(g)
-
-    w.show(draw)
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
 }
 
-private class MyDraw(val g: Gartvas) : Drawing(g) {
-    init {
-        draw(g.canvas, g.d)
-    }
-}
-
-private fun draw(c: Canvas, d: Dimension) {
+// d is the 1024 page, k makes it as big as the canvas
+private fun draw(c: Canvas, d: Dimension, k: Float) {
     c.clear(CssColors.white)
+    val rnd = seededRandom(seed)
 
     val g = GaussianFunction(300, d.cx, 400)
     val n = 8
@@ -45,22 +46,23 @@ private fun draw(c: Canvas, d: Dimension) {
     splitVertical(d, n)
         .forEachIndexed { i, it ->
             val height = g(i * gap) / d.hf + sin(i * 0.9f + 0.4f) * 0.2f
-            println(height)
             val r = it.grow(2f)
             c.save()
-            c.clipRect(r)
-            c.saveLayer(createNoiseGrain2Filter(0.4f, d))
+            c.clipRect(r.scale(k))
+            // scale only after the layer, else the grain comes out blurred
+            c.saveLayer(createNoiseGrain2Filter(0.4f, Dimension(size, size), k))
+            c.scale(k, k)
             c.drawRect(r, paint().apply {
                 this.isDither = true
                 this.mode = PaintMode.FILL
-                this.shader = rectTow(r, rndf(30f, 120f), 0.4f - height, 0.8f - height)
+                this.shader = rectTow(r, rnd.rndf(30f, 120f), 0.4f - height, 0.8f - height)
             })
             c.restore()
             c.restore()
         }
 
+    c.scale(k, k)
     c.drawCircle(d.w3, d.h3, 100f, fillOfWhite())
-
 }
 
 /**

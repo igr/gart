@@ -7,6 +7,7 @@ private val sksl = """
 uniform float2 resolution;
 uniform shader image;
 uniform float intensity;
+uniform float grain;
 
 float random(vec2 p) {
     vec2 K1 = vec2(
@@ -18,7 +19,7 @@ float random(vec2 p) {
 
 vec4 main(vec2 fragCoord)  {
     // Normalized pixel coordinates (from 0 to 1)
-    vec2 uv = fragCoord/resolution.xy;
+    vec2 uv = (floor(fragCoord/grain) + 0.5)/(resolution.xy/grain);
         
     vec2 uvRandom = uv;
     float amount = 0.2;
@@ -32,9 +33,14 @@ vec4 main(vec2 fragCoord)  {
 
 /**
  * Creates a noise grain image filter for RGB channels only.
+ *
+ * A grain is [grain] px a side. The noise depends only on which grain it is, so a page drawn [grain]
+ * times bigger gets the same grains, only bigger. For that, [d] is the big page. Do not scale the
+ * canvas when the layer is saved: Skia then runs the filter at the small size and blows it up.
  */
-fun createNoiseGrain2Filter(intensity: Float, d: Dimension): ImageFilter {
+fun createNoiseGrain2Filter(intensity: Float, d: Dimension, grain: Float = 1f): ImageFilter {
     sksl.uniform("intensity", intensity)
+    sksl.uniform("grain", grain)
     sksl.uniform("resolution", d.wf, d.hf)
     return ImageFilter.makeRuntimeShader(
         sksl,

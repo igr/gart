@@ -922,7 +922,7 @@ Core SkSL plumbing (`shader.kt`):
 
 Prebuilt image filters — each takes a `Dimension d` (for the `resolution` uniform) and returns an `ImageFilter` built with `ImageFilter.makeRuntimeShader(sksl, shaderName = "image", input = null)`; apply via `Canvas.saveLayer(filter)` or `paintOfImageFilter(filter)`:
 - ⭐ `createNoiseGrainFilter(intensity: Float, d: Dimension): ImageFilter` — hash noise subtracted from all RGBA channels (affects alpha). Source: `filterNoiseGrain.kt`.
-- ⭐ `createNoiseGrain2Filter(intensity: Float, d: Dimension): ImageFilter` — additive noise on RGB only. Source: `filterNoiseGrain2.kt`.
+- ⭐ `createNoiseGrain2Filter(intensity: Float, d: Dimension, grain: Float = 1f): ImageFilter` — additive noise on RGB only; `grain` is the side of a grain in px, for prints. Source: `filterNoiseGrain2.kt`.
 - ⭐ `createMarbledFilter(intensity: Float, d: Dimension): ImageFilter` — simplex-noise grain + fiber + random specks, paper-like. Source: `filterMarbled.kt`. (Note: takes `intensity` but the SkSL only declares `resolution`/`image`.)
 - ⭐ `createRisographFilter(intensity: Float, randomization: Float = 0.5f, randomizationOffset: Float = 0.1f, d: Dimension): ImageFilter` — riso-print channel-max noise overlay. Source: `filterRisograph.kt`.
 - ⭐ `createSketchingPaperFilter(contrast1: Float, contrast2: Float, amount: Float, d: Dimension): ImageFilter` — simplex noise mixed with a sine dot pattern, paper texture. Source: `filterSketchingPaper.kt`.
