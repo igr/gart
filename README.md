@@ -214,15 +214,19 @@ A collection of generative art pieces (ordered by name).
       <br><b>Crista</b>
     </td>
     <td width="33%" align="center">
+      <a href="arts/cell/fuga.png"><img src="arts/cell/fuga_thumb.png" alt="Fuga" width="100%"/></a>
+      <br><b>Fuga</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/cell/nervure.png"><img src="arts/cell/nervure_thumb.png" alt="Nervure" width="100%"/></a>
       <br><b>Nervure</b>
     </td>
+  </tr>
+  <tr>
     <td width="33%" align="center">
       <a href="arts/cell/ommatidia.png"><img src="arts/cell/ommatidia_thumb.png" alt="Ommatidia" width="100%"/></a>
       <br><b>Ommatidia</b>
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center">
       <a href="arts/cell/rete.png"><img src="arts/cell/rete_thumb.png" alt="Rete" width="100%"/></a>
       <br><b>Rete</b>
@@ -231,7 +235,6 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/cell/rugae.png"><img src="arts/cell/rugae_thumb.png" alt="Rugae" width="100%"/></a>
       <br><b>Rugae</b>
     </td>
-    <td width="33%"></td>
   </tr>
 </table>
 
@@ -1969,4 +1972,4 @@ A collection of generative art pieces (ordered by name).
 
 ---
 
-🖼️ **348 works** across **46 collections** — and counting.
+🖼️ **349 works** across **46 collections** — and counting.
