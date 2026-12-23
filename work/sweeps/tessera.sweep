@@ -1,0 +1,24 @@
+art    = retro.tessera.TesseraKt
+module = arts:retro
+out    = output/tessera_sweep
+par    = 4
+thumb  = 420
+
+[branch page]
+look = cubes,flat,night
+
+[branch cubes]
+n = 4,5,7,9
+
+[branch flat]
+look = flat
+n    = 4,5,7,9
+
+[branch night]
+look = night
+n    = 4,5,7,9
+
+# no middle on the page
+[branch patch]
+seed = 3
+n    = 4,5,7,9

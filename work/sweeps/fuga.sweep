@@ -1,0 +1,16 @@
+art    = fuga.FugaKt
+module = arts:cell
+out    = output/fuga_sweep
+par    = 6
+ss     = 2
+
+[branch cast]
+seed = 1:12
+
+# move is how often two neighbours swap places, time how long the board runs
+[branch arms]
+move = 2,5,9,14
+time = 100,300,900
+
+[branch board]
+board = 120,200,320

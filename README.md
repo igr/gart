@@ -1515,11 +1515,15 @@ A collection of generative art pieces (ordered by name).
       <br><b>Stripes1</b>
     </td>
     <td width="33%" align="center">
-      <a href="arts/retro/tiles.png"><img src="arts/retro/tiles_thumb.png" alt="Tiles" width="100%"/></a>
-      <br><b>Tiles</b>
+      <a href="arts/retro/tessera.png"><img src="arts/retro/tessera_thumb.png" alt="Tessera" width="100%"/></a>
+      <br><b>Tessera</b>
     </td>
   </tr>
   <tr>
+    <td width="33%" align="center">
+      <a href="arts/retro/tiles.png"><img src="arts/retro/tiles_thumb.png" alt="Tiles" width="100%"/></a>
+      <br><b>Tiles</b>
+    </td>
     <td width="33%" align="center">
       <a href="arts/retro/triad.png"><img src="arts/retro/triad_thumb.png" alt="Triad" width="100%"/></a>
       <br><b>Triad</b>
@@ -1528,7 +1532,6 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/retro/weft.png"><img src="arts/retro/weft_thumb.png" alt="Weft" width="100%"/></a>
       <br><b>Weft</b>
     </td>
-    <td width="33%"></td>
   </tr>
 </table>
 
@@ -1972,4 +1975,4 @@ A collection of generative art pieces (ordered by name).
 
 ---
 
-🖼️ **349 works** across **46 collections** — and counting.
+🖼️ **350 works** across **46 collections** — and counting.

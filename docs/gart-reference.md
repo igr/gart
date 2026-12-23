@@ -1485,7 +1485,7 @@ Package `stipple`. Public API is 4 top-level functions + `WangTileSet`; `stipple
   - `Multigrid.centered(sets)` looks the same all round its middle; `Multigrid.random(sets, rnd)` is a part from anywhere. With 5 sets both are Penrose.
   - `tiles(area: Rect, edge: Float, middle: Point = area.center()): List<Rhomb>` — all tiles that touch `area`, sides `edge` px.
   - `Rhomb`: `shape: Poly4`, `rank: Int` (0 thinnest .. `shapes - 1` fattest), `along: Vec2` (unit, the long diagonal; shade by it and the tiles look like cubes).
-  - A push that grows by one whole step brings the same tiling back, so it loops. All pushes 0 does not work, the tiles overlap. Demo: `example/.../ExampleMultigrid.kt`. `gart/.../tiling/Multigrid.kt`
+  - A push that grows by one whole step brings the same tiling back, so it loops. All pushes 0 does not work, the tiles overlap. Demo: `example/.../ExampleMultigrid.kt`. Used: tessera (4, 5, 7 and 9 sets on one page). `gart/.../tiling/Multigrid.kt`
 
 ### Spatial hashing
 
