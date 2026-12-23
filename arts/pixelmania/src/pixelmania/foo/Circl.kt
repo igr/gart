@@ -1,37 +1,35 @@
 package pixelmania.foo
 
 import dev.oblac.gart.Dimension
-import dev.oblac.gart.Drawing
 import dev.oblac.gart.Gart
-import dev.oblac.gart.Gartvas
 import dev.oblac.gart.color.CssColors
 import dev.oblac.gart.color.gradientOf
 import dev.oblac.gart.gfx.*
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import dev.oblac.gart.shader.createNoiseGrain2Filter
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.Shader.Companion.makeSweepGradient
 
-fun main() {
-    val gart = Gart.of("circl", 1024, 1024)
+private val size = pi("size", 1024, 256..16384) // px a side. circl-print.sweep makes it big
+private val out = ps("out", "circl")
+
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("circl", size, size)
     println(gart)
 
-    val w = gart.window()
     val g = gart.gartvas()
-    val draw = MyDraw(g)
+    draw(g.canvas, Dimension(1024, 1024), size / 1024f)
 
-    g.draw(draw)
-    gart.saveImage(g)
-
-    w.show(draw)
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
 }
 
-private class MyDraw(g: Gartvas) : Drawing(g) {
-    init {
-        draw(g.canvas, g.d)
-    }
-}
-
-private fun draw(c: Canvas, d: Dimension) {
+// d is the 1024 page, k blows it up to the canvas
+private fun draw(c: Canvas, d: Dimension, k: Float) {
     c.clear(CssColors.white)
 
     val centerPoint = d.center
@@ -45,15 +43,20 @@ private fun draw(c: Canvas, d: Dimension) {
     val points = createCircleOfPoints(centerPoint, orbitRadius, numberOfPoints)
 
     // Draw a guide circle showing the orbit
+    c.save()
+    c.scale(k, k)
     c.drawCircle(centerPoint.x, centerPoint.y, orbitRadius, strokeOf(CssColors.lightGray, 1f))
+    c.restore()
 
     // Draw circles at each calculated point
     points.forEachIndexed { index, point ->
         val color = CssColors.black
         val circle = Circle(point, circleRadius * (1f - index * 0.1f))
         c.save()
-        c.clipCircle(circle)
-        c.saveLayer(createNoiseGrain2Filter(0.4f, d))
+        c.clipCircle(Circle(circle.center.x * k, circle.center.y * k, circle.radius * k))
+        // scale inside the layer, not before it, or the grain gets blurred
+        c.saveLayer(createNoiseGrain2Filter(0.4f, Dimension(size, size), k))
+        c.scale(k, k)
         c.drawCircle(circle, fillOf(color).apply {
             this.alpha = 200
             this.shader = makeSweepGradient(
@@ -68,5 +71,3 @@ private fun draw(c: Canvas, d: Dimension) {
         c.restore()
     }
 }
-
-

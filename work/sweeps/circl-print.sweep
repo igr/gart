@@ -1,0 +1,5 @@
+art    = pixelmania.foo.CirclKt
+module = arts:pixelmania
+out    = output/print/circl
+sheet  = off
+size   = 6000
