@@ -13,6 +13,7 @@ object BwColors {
     val bg07 = 0xFF5C5C5C.toInt()
     val bg08 = 0xFF252525.toInt()
 
+    const val pureWhite = 0xFFFFFFFF.toInt()
     val pearlWhite = 0xFFEDEAE5.toInt()
     val coconutMilk = 0xFFF0EDE5.toInt()
     val cloudDancer = 0xFFF1F0EC.toInt()
@@ -31,6 +32,7 @@ object BwColors {
     const val creamPaper = 0xFFF6F0DE.toInt()
     const val strawPaper = 0xFFEFE3C8.toInt()
 
+    const val pureBlack = 0xFF000000.toInt()
     val dark01 = 0xFF18191A.toInt()
     val dark02 = 0xFF242526.toInt()
     val elegantDark = 0xFF212121.toInt()

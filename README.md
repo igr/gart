@@ -1200,6 +1200,24 @@ A collection of generative art pieces (ordered by name).
   </tr>
   <tr>
     <td width="33%" align="center">
+      <a href="arts/pixelmania/tower02.png"><img src="arts/pixelmania/tower02_thumb.png" alt="Tower02" width="100%"/></a>
+      <br><b>Tower02</b>
+    </td>
+    <td width="33%" align="center">
+      <a href="arts/pixelmania/tower03.png"><img src="arts/pixelmania/tower03_thumb.png" alt="Tower03" width="100%"/></a>
+      <br><b>Tower03</b>
+    </td>
+    <td width="33%" align="center">
+      <a href="arts/pixelmania/tower04.png"><img src="arts/pixelmania/tower04_thumb.png" alt="Tower04" width="100%"/></a>
+      <br><b>Tower04</b>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <a href="arts/pixelmania/tower05.png"><img src="arts/pixelmania/tower05_thumb.png" alt="Tower05" width="100%"/></a>
+      <br><b>Tower05</b>
+    </td>
+    <td width="33%" align="center">
       <a href="arts/pixelmania/waves-bw.png"><img src="arts/pixelmania/waves-bw_thumb.png" alt="Waves Bw" width="100%"/></a>
       <br><b>Waves Bw</b>
     </td>
@@ -1207,7 +1225,6 @@ A collection of generative art pieces (ordered by name).
       <a href="arts/pixelmania/waves.png"><img src="arts/pixelmania/waves_thumb.png" alt="Waves" width="100%"/></a>
       <br><b>Waves</b>
     </td>
-    <td width="33%"></td>
   </tr>
 </table>
 
@@ -1975,4 +1992,4 @@ A collection of generative art pieces (ordered by name).
 
 ---
 
-🖼️ **350 works** across **46 collections** — and counting.
+🖼️ **354 works** across **46 collections** — and counting.

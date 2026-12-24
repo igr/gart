@@ -1,0 +1,28 @@
+art    = pixelmania.tower.Tower5Kt
+module = arts:pixelmania
+out    = output/tower05_sweep
+name   = tower05
+par    = 4
+thumb  = 420
+
+[branch loose]
+loose = 30,60,90,130
+wave  = 0.9,1.7,2.4,3.1
+
+[branch slant]
+slant = 160,260,360
+fall  = 380,560,740
+
+[branch beam]
+wide = 200,300,420
+thin = 0,90,176
+
+[branch fade]
+from = 0.2,0.35,0.5,0.7
+fade = 130,260,420
+
+[branch soft]
+soft = 0.3,0.6,1,1.5,2.2
+
+[branch slices]
+slices = 4,6,8,10,12,16

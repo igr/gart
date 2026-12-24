@@ -1,0 +1,32 @@
+art    = pixelmania.tower.Tower3Kt
+module = arts:pixelmania
+out    = output/tower03_sweep
+name   = tower03
+par    = 4
+thumb  = 420
+
+[branch storm]
+storm = 1:40
+
+[branch columns]
+cols = 3,4,5,6,7,8
+
+# radians, the first twirl and the last one
+[branch turn]
+top    = 0,6,11
+bottom = 5,11,16
+
+[branch twirls]
+step  = 0.7,0.95,1.4
+reach = 0.25,0.37,0.5
+
+[branch towers]
+towers = 2,4,8
+fades  = 0.4,0.9,1.8
+
+[branch tone]
+dark  = 1.5,3,5
+light = 0.4,0.64,1
+
+[branch shade]
+shade = 0,0.6,1

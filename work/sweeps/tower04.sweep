@@ -1,0 +1,26 @@
+art    = pixelmania.tower.Tower4Kt
+module = arts:pixelmania
+out    = output/tower04_sweep
+name   = tower04
+par    = 4
+thumb  = 420
+
+[branch foot]
+foot = 0,0.1,0.2,0.3,0.4,0.5
+tall = 0.6,0.8,1.2
+
+# from 149 to 29 the lamp goes along with the slices
+[branch walk]
+from = 0,29,60,149
+to   = 29,120,149,180
+
+[branch slices]
+slices = 4,6,8,12,16,32,64,1024
+
+[branch lamp]
+far  = 200,300,450
+lamp = 30,100,180
+
+[branch size]
+wide = 64,128,256
+midy = 300,400,512

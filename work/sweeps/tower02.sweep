@@ -1,0 +1,25 @@
+art    = pixelmania.tower.Tower2Kt
+module = arts:pixelmania
+out    = output/tower02_sweep
+name   = tower02
+par    = 6
+thumb  = 420
+
+[branch moons]
+foot = 0.22,0.28,0.32
+wide = 100,140,180
+noon = 0.33,0.4
+
+[branch hours]
+hours = 4,6,7,8,10,12,16,24,32,64
+
+[branch place]
+midx = 0.2,0.25,0.3,0.35,0.5,0.7
+
+[branch lamp]
+far  = 340,460,620
+lamp = 15,38,90
+
+[branch light]
+light = 1.1,1.6,2.4
+looks = 1,2,16
