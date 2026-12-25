@@ -4,11 +4,12 @@ package dev.oblac.gart.flow
 
 import dev.oblac.gart.Dimension
 import dev.oblac.gart.gfx.isInside
-import dev.oblac.gart.gfx.randomPoint
 import dev.oblac.gart.gfx.toPath
 import dev.oblac.gart.hashgrid.HashGrid
+import dev.oblac.gart.math.rndf
 import org.jetbrains.skia.Path
 import org.jetbrains.skia.Point
+import kotlin.random.Random
 
 /**
  * Streamline tracer using HashGrid for spatial indexing.
@@ -22,6 +23,7 @@ import org.jetbrains.skia.Point
  * @param dSep separation distance between streamlines; larger values produce sparser output
  * @param maxSteps maximum number of integration steps per streamline direction (forward/backward)
  * @param seedInterval how often (in steps) to generate perpendicular seed candidates for new streamlines
+ * @param rnd picks where the lines start. Pass a seeded one to get the same lines in every run
  */
 @Deprecated("Use flow2.VectorField.streamlines.")
 class StreamlineTracer(
@@ -30,6 +32,7 @@ class StreamlineTracer(
     private val dSep: Float = D_SEP,
     private val maxSteps: Int = MAX_STEPS,
     private val seedInterval: Int = SEED_INTERVAL,
+    private val rnd: Random = Random,
 ) {
     companion object {
         const val D_SEP = 18f
@@ -44,10 +47,10 @@ class StreamlineTracer(
 
     fun trace(): List<Path> {
         val paths = mutableListOf<Path>()
-        seedQueue.addLast(randomPoint(d))
+        seedQueue.addLast(Point(rnd.rndf(0f, d.wf), rnd.rndf(0f, d.hf)))
 
         while (seedQueue.isNotEmpty()) {
-            val seed = seedQueue.removeAt((Math.random() * seedQueue.size).toInt())
+            val seed = seedQueue.removeAt(rnd.nextInt(seedQueue.size))
 
             if (!grid.isFree(seed)) continue
             if (!seed.isInside(d)) continue

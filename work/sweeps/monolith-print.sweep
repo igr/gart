@@ -1,0 +1,5 @@
+art    = flowforce.monolith.MonolithKt
+module = arts:flowforce
+out    = output/print/monolith
+sheet  = off
+size   = 6000

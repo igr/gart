@@ -1,5 +1,6 @@
 package flowforce.monolith
 
+import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
 import dev.oblac.gart.angle.Degrees
 import dev.oblac.gart.color.Palettes
@@ -8,21 +9,40 @@ import dev.oblac.gart.flow.FlowField
 import dev.oblac.gart.flow.PointTracer
 import dev.oblac.gart.flow.StreamlineTracer
 import dev.oblac.gart.gfx.*
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import dev.oblac.gart.math.distSquared
 import dev.oblac.gart.math.fastSqrt
 import dev.oblac.gart.math.rndf
+import dev.oblac.gart.math.seededRandom
 import dev.oblac.gart.noise.OpenSimplexNoise
 import dev.oblac.gart.util.middle
+import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.Point
 import org.jetbrains.skia.Rect
 
-fun main() {
-    val gart = Gart.of("monolith", 1024, 1024)
-    val d = gart.d
-    val g = gart.gartvas()
-    val c = g.canvas
+private val size = pi("size", 1024, 256..16384)  // px a side. monolith-print.sweep makes it big
+private val seed = pi("seed", 35983) // where the lines start and break
+private val stars = pi("stars", 177769) // rolls the white dots
+private val out = ps("out", "monolith")
 
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("monolith", size, size)
+    println(gart)
+
+    val g = gart.gartvas()
+    g.canvas.scale(size / 1024f, size / 1024f)
+    draw(g.canvas, Dimension(1024, 1024))
+
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
+}
+
+private fun draw(c: Canvas, d: Dimension) {
     val backc =  Palettes.cool97[0]//RetroColors.black01
     c.clear(backc)
 
@@ -33,7 +53,7 @@ fun main() {
         val n = simplex.random2D(x * 0.0012, y * 0.0012) * 110f
         Flow2(Degrees.of(n + 180), StreamlineTracer.STEP_SIZE)
     }
-    val paths = StreamlineTracer(d, flowField, 4f + 8f * count, 110 * count * 2).trace()
+    val paths = StreamlineTracer(d, flowField, 4f + 8f * count, 110 * count * 2, rnd = seededRandom(seed)).trace()
     // main flow:
 
     val backbone = PointTracer(d, flowField).trace(d.rightTop.offset(-10f, +40f), 10000)
@@ -62,23 +82,20 @@ fun main() {
         })
     }
 
+    val rnd = seededRandom(stars)
     paths.forEach {
         val take = (it.length() * 0.05).toInt()
-        it.points().shuffled().take(take).forEach { p ->
+        it.points().shuffled(rnd).take(take).forEach { p ->
             val inside = monolith.contains(p)
             if (inside) {
-                c.drawCircle(p, rndf(1f, 3f), fillOfWhite())
+                c.drawCircle(p, rnd.rndf(1f, 3f), fillOfWhite())
             } else {
-                c.drawCircle(p, rndf(1f, 2f), fillOfWhite().alpha(160))
+                c.drawCircle(p, rnd.rndf(1f, 2f), fillOfWhite().alpha(160))
             }
         }
     }
 
     //c.drawPath(backbone.toPath(), strokeOfRed(10f))
-
-    gart.saveImage(g)
-    val w = gart.window()
-    w.showImage(g)
 }
 
 fun smallestDistance(middlePoint: Point, points: List<Point>): Float {
