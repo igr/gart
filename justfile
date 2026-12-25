@@ -58,3 +58,6 @@ mod dev 'just/dev.just'
 
 # Print renders: the print sweeps that have no output yet.
 mod print 'just/print.just'
+
+# Square prints in the shop: hidden products on gart.work.
+mod shop 'just/shop.just'
