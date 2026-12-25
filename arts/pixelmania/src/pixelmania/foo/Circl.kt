@@ -2,19 +2,45 @@ package pixelmania.foo
 
 import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
-import dev.oblac.gart.color.CssColors
-import dev.oblac.gart.color.gradientOf
-import dev.oblac.gart.gfx.*
+import dev.oblac.gart.Gartmap
+import dev.oblac.gart.color.BwColors
+import dev.oblac.gart.color.lerpColor
+import dev.oblac.gart.gfx.Circle
+import dev.oblac.gart.gfx.createCircleOfPoints
+import dev.oblac.gart.gfx.drawImage
 import dev.oblac.gart.io.detectHeadlessFlags
 import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pf
 import dev.oblac.gart.io.pi
 import dev.oblac.gart.io.ps
-import dev.oblac.gart.shader.createNoiseGrain2Filter
-import org.jetbrains.skia.Canvas
-import org.jetbrains.skia.Shader.Companion.makeSweepGradient
+import dev.oblac.gart.math.TAUf
+import dev.oblac.gart.math.lerp
+import dev.oblac.gart.math.seededRandom
+import dev.oblac.gart.math.smoothstep
+import org.jetbrains.skia.Point
+import kotlin.math.atan2
+import kotlin.random.Random
 
 private val size = pi("size", 1024, 256..16384) // px a side. circl-print.sweep makes it big
+private val seed = pi("seed", 1)
 private val out = ps("out", "circl")
+private val looks = pi("looks", 2, 1..64)
+private val dust = pf("dust", .35f, 0f..1f)
+
+private val d = Dimension(1024, 1024)
+private val discs = createCircleOfPoints(d.center, 150f, 10).mapIndexed { i, p -> Disc(Circle(p, 84f * (10 - i))) }
+
+private class Disc(private val circle: Circle) {
+    private val hub = circle.center.offset(100f, 100f)
+
+    fun over(light: Float, at: Point, rnd: Random): Float {
+        if (!circle.contains(at)) return light
+        val turn = (atan2(at.y - hub.y, at.x - hub.x) / TAUf).mod(1f)
+        val sweep = smoothstep(.4f, .7f, turn) * smoothstep(1f, .7f, turn)
+        val hits = (1..looks).count { rnd.nextFloat() < sweep }
+        return lerp(light, hits / looks.toFloat(), .78f)
+    }
+}
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
@@ -22,52 +48,21 @@ fun main(args: Array<String>) {
     println(gart)
 
     val g = gart.gartvas()
-    draw(g.canvas, Dimension(1024, 1024), size / 1024f)
+    val c = g.canvas
+    c.scale(size / d.wf, size / d.hf)
+    c.drawImage(grains().image())
 
     gart.saveImage(g, out.ensureExtension("png"))
     if (!headless) gart.window().showImage(g)
 }
 
-// d is the 1024 page, k blows it up to the canvas
-private fun draw(c: Canvas, d: Dimension, k: Float) {
-    c.clear(CssColors.white)
-
-    val centerPoint = d.center
-
-    // Configuration
-    val numberOfPoints = 10
-    val orbitRadius = 150f
-    val circleRadius = 840f
-
-    // Calculate N points around the center
-    val points = createCircleOfPoints(centerPoint, orbitRadius, numberOfPoints)
-
-    // Draw a guide circle showing the orbit
-    c.save()
-    c.scale(k, k)
-    c.drawCircle(centerPoint.x, centerPoint.y, orbitRadius, strokeOf(CssColors.lightGray, 1f))
-    c.restore()
-
-    // Draw circles at each calculated point
-    points.forEachIndexed { index, point ->
-        val color = CssColors.black
-        val circle = Circle(point, circleRadius * (1f - index * 0.1f))
-        c.save()
-        c.clipCircle(Circle(circle.center.x * k, circle.center.y * k, circle.radius * k))
-        // scale inside the layer, not before it, or the grain gets blurred
-        c.saveLayer(createNoiseGrain2Filter(0.4f, Dimension(size, size), k))
-        c.scale(k, k)
-        c.drawCircle(circle, fillOf(color).apply {
-            this.alpha = 200
-            this.shader = makeSweepGradient(
-                center = point.offset(100f, 100f),
-                gradientOf(
-                    colors = intArrayOf(color, CssColors.white, color),
-                    positions = floatArrayOf(0.4f, 0.7f, 1f)
-                )
-            )
-        })
-        c.restore()
-        c.restore()
+private fun grains(): Gartmap {
+    val rnd = seededRandom(seed)
+    val map = Gartmap(d)
+    for (y in 0 until d.h) for (x in 0 until d.w) {
+        val at = Point(x + .5f, y + .5f)
+        val light = discs.fold(1f) { light, disc -> disc.over(light, at, rnd) }
+        map[x, y] = lerpColor(BwColors.richBlack, BwColors.pureWhite, light + dust * rnd.nextFloat())
     }
+    return map
 }
