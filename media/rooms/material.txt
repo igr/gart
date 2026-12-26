@@ -1,0 +1,20 @@
+gart  /  60 mm room materials
+
+The Blender file contains the seven original reference images. Each wall samples only the empty plaster or concrete in the corresponding reference. The reference surface is mapped to a plane with additional fine grain and contact shading.
+
+The wood uses a new walnut texture. Open the Shader Editor and select a wooden panel to adjust the mapping or finish. The oak, mahogany and smoked oak variants have separate colour curves. The pearly steel, marble, ceramics, paper and cloth use procedural materials. All scenes share soft light from the left and the same environment for reflections. The lamps are off.
+
+The bundled interior.exr is Blender's 1K copy of Hotel Room by Greg Zaal, Poly Haven, CC0.
+https://polyhaven.com/a/hotel_room
+
+ImageGen prompt for aged.png
+
+A full-bleed, high resolution flat material photograph for an architectural photographer, landscape orientation 3:2. Make a close-up straight-on scan of ONE wide continuous expanse of beautiful genuine 1960s American black walnut veneer from a vintage Danish sideboard. The entire photograph consists of the flat fine wood grain from edge to edge, no other objects or details. Width of the shot is 85 cm, vertical grain direction. Warm but muted deep cocoa / coffee brown heartwood, neither orange nor yellow, no red tint. Fine open grain, soft short pores, beautiful naturally varied, interrupted, irregular grain with a few broad swaying flares of different widths and meandering cathedral patterns gently rising on one side, the subtle natural imperfections of real vintage veneers. Satin oil finish, dark low saturation, absolutely even neutral diffuse lighting. The organic nuanced variety of real analogue photography, shot at f/11, high microdetail, life size. No highlights, no shadows, no lighting gradients, no seams, no bevel, no edges, no text or markings, no logos, no borders. No repetitive or exaggerated striped lines or CGI.
+
+60 mm · second edition
+
+Bauhaus uses a smooth cobalt enamel, with separate polished chrome surfaces for the crossbar and upright. The Brutalist cabinet uses brushed-steel.png across its doors and folded lip. The steel texture carries the broad reflected light of the first reference. Surface roughness, grain relief and reflections of the objects come from the scene materials.
+
+ImageGen prompt for brushed-steel.png using the first Brutalist room as reference
+
+Isolate the brushed steel material seen on the lower FRONT of the cabinet, below the countertop, in the provided reference. Generate a photoreal material plate in WIDE LANDSCAPE FORMAT 2.25:1, as high resolution as possible, filling every pixel from edge to edge with that brushed stainless STEEL and its warm soft reflected light. This will be used as a material across real 3D cabinet doors. Completely flat uninterrupted frontal sheet of satin architectural stainless steel. No seams. Key feature is very finely drawn HORIZONTAL hairline grain in the steel with naturally irregular micro-scratches of varying length, perpendicular to broad soft light reflections. Follow the reference steel's warmth, silvery neutral champagne with pale warm highlights and darker softly reflected taupe notes. On the far left the metal is light warm silver, then a softly focused bright creamy window glint at about 13% in from left then fading into medium grey, a much more muted warm broad glint right of center at 56%, and mostly much darker muted warm silver towards the right. Subtle colour variation. Very soft vertical reflections of real diffused daylight in brushed steel with beautifully feathered transitions. Absolutely no objects, edges, handles, cabinet lines, wall, shadows of objects, horizon, bevels, joins, seams, dark dividing lines, borders, dust, weathering, rust, text or logos. Not a room. The camera sees ONLY the steel itself. Avoid yellow, gold, rusty or blue.

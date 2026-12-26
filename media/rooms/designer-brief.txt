@@ -1,0 +1,29 @@
+COMPOSITION
+Use a finished room as the reference. Keep its camera, its layout and its light. Match its contrast and small surface details.
+Deliver one upright 9:16 PNG at native 2160 × 3840 px. Keep the camera level, facing the wall straight on, with a 60 mm perspective lens. The image spans exactly 90 cm across the wall. The wall scale is 24 px per cm. Objects nearer the camera appear slightly larger.
+Place the wall and tabletop junction exactly 70% down the image at y = 2688 px. Show the horizontal tabletop across the following 5% of the image, approximately 192 px. Its gently bevelled front edge sits near y = 2880 px. Only the cabinet or desk front fills the last quarter.
+Keep each object or stack at most 25 cm tall. Position props in the outer 20% of the image on each side. Their visible silhouettes must stay within x = 0–432 or x = 1728–2160 px. Crop wider objects naturally at the outside edges. Leave the middle 60% clear for a print.
+Let the objects rest on the surface with soft contact shadows and faint reflections. Match the understated colours of the finished room. Favour natural brown wood, subtle grain, soft highlights, aged metal and tactile ceramics. Avoid orange colour casts and plastic shine.
+Use consistent soft daylight from camera left. Leave the wall completely empty with even light, fine plaster or concrete texture and no bands of shadow. Keep the lamps off. Exclude artwork, frames, windows, people, plants, text, logos, watermarks and measurement guides. Report any deviation from the 90 cm wall width separately.
+
+ROOMS
+mid_century.png
+Mid-century living room. Pale ivory limewash and a vintage walnut cabinet with sliding doors and inset brass pulls. Three linen-bound books and a burnt-orange ceramic bowl at the left edge. A low, matte black dome lamp at the right edge.
+
+japandi.png
+Quiet Japanese and Scandinavian influences. Hand-trowelled sand-coloured plaster and a pale oak console with horizontal grain and recessed pulls. A charcoal stoneware pot on the left. Two linen-bound books topped by a river stone on the right.
+
+brutalist.png
+Berlin loft. Light grey cast concrete with subtle pores and a warm brushed stainless steel cabinet with flush doors. Fine horizontal grain crosses the steel. A broad soft daylight reflection on the left fades across the doors, with a second gentler reflection near the centre. Keep the front edge bright and precise. A small angular iron sculpture on the left. A low oxblood cylindrical box with a fitted lid on the right.
+
+dark_luxury.png
+Milan apartment. Deep graphite mineral plaster, fluted smoked oak and a fine brass reveal. A shallow hammered brass bowl on the left and a dark bronze dome lamp on a cylindrical base on the right.
+
+parisian.png
+Paris apartment. Warm white plaster and a French mahogany chest with a honed Carrara marble top, aged brass hardware and ring pulls. Three art books in muted burgundy, ivory and brown on the left. A terracotta vessel with two small handles on the right.
+
+creative_studio.png
+Copenhagen creative studio. Pale sage-grey plaster, a thick walnut desktop with a rounded front edge and closed plan drawers. A cropped silver laptop, sketchbook and pencil on the left. A folded black task lamp on the right.
+
+bauhaus.png
+European modernism. Chalk-white plaster, a cream enamel cabinet, clean mirror-polished chrome tubing and chrome pulls. Reflections run in smooth, continuous lines along the rails. A small solid cobalt blue cube with smooth, evenly painted faces on a yellow book on the left. A low vermilion mushroom lamp with softly reflective enamel on the right.
