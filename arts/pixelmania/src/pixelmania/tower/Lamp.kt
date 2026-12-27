@@ -1,14 +1,11 @@
 package pixelmania.tower
 
 import dev.oblac.gart.Dimension
-import dev.oblac.gart.Gartmap
-import dev.oblac.gart.color.BwColors
-import dev.oblac.gart.color.lerpColor
+import dev.oblac.gart.fx.tossGrain
 import dev.oblac.gart.gfx.Circle
 import dev.oblac.gart.gfx.plus
 import dev.oblac.gart.gfx.vecTo
 import dev.oblac.gart.math.rndInDisc
-import dev.oblac.gart.math.seededRandom
 import org.jetbrains.skia.Point
 import kotlin.math.max
 import kotlin.math.min
@@ -17,8 +14,6 @@ import kotlin.random.Random
 
 const val GRAINS = 1024
 
-private const val LOOKS = 4
-private const val DUST = .03f
 private const val LIGHT = .85f
 private const val FADE = 700f
 
@@ -45,13 +40,4 @@ class Lamp(private val center: Point, private val radius: Float) {
     }
 }
 
-fun grains(seed: Int, light: (Point, Random) -> Float): Gartmap {
-    val rnd = seededRandom(seed)
-    val map = Gartmap(Dimension(GRAINS, GRAINS))
-    for (y in 0 until GRAINS) for (x in 0 until GRAINS) {
-        val at = Point(x + .5f, y + .5f)
-        val lit = (1..LOOKS).count { rnd.nextFloat() < DUST + light(at, rnd) }
-        map[x, y] = lerpColor(BwColors.pureBlack, BwColors.pureWhite, lit / LOOKS.toFloat())
-    }
-    return map
-}
+fun grains(seed: Int, light: (Point, Random) -> Float) = tossGrain(Dimension(GRAINS, GRAINS), seed, light = light)
