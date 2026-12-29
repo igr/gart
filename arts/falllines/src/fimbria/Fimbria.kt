@@ -1,8 +1,6 @@
 package fimbria
 
-import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
-import dev.oblac.gart.Gartvas
 import dev.oblac.gart.color.colorScale
 import dev.oblac.gart.color.darken
 import dev.oblac.gart.color.gradientOf
@@ -10,6 +8,8 @@ import dev.oblac.gart.color.lerpColor
 import dev.oblac.gart.color.Palette
 import dev.oblac.gart.color.Palettes
 import dev.oblac.gart.color.lighten
+import dev.oblac.gart.fx.fitSupersample
+import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.paint
 import dev.oblac.gart.io.detectHeadlessFlags
 import dev.oblac.gart.io.ensureExtension
@@ -65,6 +65,7 @@ private data class Params(
     val out: String,
     val pal: Int,
     val ss: Int,
+    val size: Int,
     // the stack
     val tiers: Int, val rows: Int,
     val top: Float, val bottom: Float,
@@ -328,7 +329,7 @@ private fun paint(c: Canvas, els: List<El>) {
 
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("fimbria", W, H)
+    val gart = Gart.of("fimbria", p.size, p.size)
 
     println(gart)
     println(
@@ -340,16 +341,18 @@ fun main(args: Array<String>) {
     val els = hang().sortedByDescending { it.layer }
     println("${els.size} things to hang")
 
-    val big = Gartvas(Dimension(W * p.ss, H * p.ss))
-    big.canvas.scale(p.ss.toFloat(), p.ss.toFloat())
+    // the drawing stays in px of the 1200 page, the canvas scale makes it any size
+    val ss = gart.fitSupersample(p.ss)
+    val big = gart.supersampled(ss)
+    big.canvas.scale(ss * p.size / W.toFloat(), ss * p.size / H.toFloat())
     paint(big.canvas, els)
 
     val g = gart.gartvas()
     val snap = big.snapshot()
     g.canvas.drawImageRect(
         snap,
-        Rect.makeWH((W * p.ss).toFloat(), (H * p.ss).toFloat()),
-        Rect.makeWH(W.toFloat(), H.toFloat()),
+        Rect.makeWH(big.d.wf, big.d.hf),
+        Rect.makeWH(g.d.wf, g.d.hf),
         SamplingMode.MITCHELL,
         null,
         true,
@@ -370,6 +373,7 @@ private fun resolveParams(): Params {
         out = ps("out", "fimbria"),
         pal = pi("pal", 5),
         ss = pi("ss", 2),
+        size = pi("size", W, 256..16384), // px a side. the -print sweeps make it big
         tiers = pi("tiers", 8),
         rows = pi("rows", 2),
         top = pf("top", 0.13f),

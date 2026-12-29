@@ -1,0 +1,10 @@
+art    = fimbria.FimbriaKt
+module = arts:falllines
+out    = output/print/fimbria_005
+sheet  = off
+pal    = 4
+seed   = 11
+blend  = over
+glass  = 0.15
+fog    = 0.25
+size   = 6000
