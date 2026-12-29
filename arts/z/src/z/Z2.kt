@@ -1,47 +1,53 @@
 package z
 
-import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
+import dev.oblac.gart.Gartmap
 import dev.oblac.gart.color.BwColors
-import dev.oblac.gart.color.CssColors
 import dev.oblac.gart.color.Palettes
+import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
+import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.drawBorder
-import dev.oblac.gart.gfx.fillOf
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import dev.oblac.gart.math.Complex
 import dev.oblac.gart.math.Complex.Companion.real
 import dev.oblac.gart.math.floor
 import dev.oblac.gart.math.map
 import dev.oblac.gart.math.sqrt
-import org.jetbrains.skia.Canvas
 import kotlin.math.E
 
-fun main() {
-    val gart = Gart.of("z2", 1024, 1024)
+private val size = pi("size", 1024, 256..16384) // px a side. z2-print.sweep makes it big
+private val ss = pi("ss", 3, 1..4)
+private val out = ps("out", "z2")
+
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("z2", size, size)
     println(gart)
 
-    val d = gart.d
-    val w = gart.window()
+    // every px gets its colour straight, like z1. drawPoint on the px corners let a third of the black through
+    val ss = gart.fitSupersample(ss)
+    val big = gart.supersampled(ss)
+    draw(Gartmap(big))
+    val g = big.downsample(ss)
+    g.canvas.drawBorder(gart.d, 20f * size / 1024f, BwColors.coconutMilk)
 
-    // window 1 - static image
-    val g = gart.gartvas()
-    val c = g.canvas
-    draw(c, d)
-
-    gart.saveImage(g)
-    w.showImage(g)
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
 }
 
 //private val p = Palettes.colormap058.expand(256)
 private val p = Palettes.colormap100.expand(256)
 
-private fun draw(c: Canvas, d: Dimension) {
-    c.clear(CssColors.black)
-    c.rotate(-90f, d.cx, d.cy)
-
+private fun draw(px: Gartmap) {
+    val d = px.d
     for (j in 0 until d.h) {
-        val y = map(j, 0, d.h, -4, 4)
+        val y = map(j + .5f, 0, d.h, -4, 4)
         for (i in 0 until d.w) {
-            val x = map(i, 0, d.w, -4, 4)
+            val x = map(i + .5f, 0, d.w, -4, 4)
 
             // formula
             val z = Complex(x, y)
@@ -52,10 +58,9 @@ private fun draw(c: Canvas, d: Dimension) {
             val r = z3.norm() + (x-2*y) + (z3.phase() / 4)
             val v = r / 18
 
-            val color = p.safe((v * 255).toInt())
-
-            c.drawPoint(i.toFloat(), j.toFloat(), fillOf(color))
+            // a quarter turn left, the canvas was rotated -90 for it before
+            px[j, d.h - 1 - i] = p.safe((v * 255).toInt())
         }
     }
-    c.drawBorder(d, 20f, BwColors.coconutMilk)
+    px.drawToCanvas()
 }

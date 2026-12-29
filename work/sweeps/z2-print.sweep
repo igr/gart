@@ -1,0 +1,5 @@
+art    = z.Z2Kt
+module = arts:z
+out    = output/print/z2
+sheet  = off
+size   = 6000
