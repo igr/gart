@@ -4,6 +4,7 @@ import dev.oblac.gart.gfx.Circle
 import dev.oblac.gart.gfx.distanceTo
 import dev.oblac.gart.math.rndf
 import org.jetbrains.skia.Rect
+import kotlin.random.Random
 
 /**
  * A very simple circle packer that randomly places circles within a box, ensuring they don't overlap.
@@ -13,6 +14,7 @@ import org.jetbrains.skia.Rect
  * @param maxRadius The maximum radius of the circles.
  * @param growth The amount by which to grow the circles after placement.
  * @param padding The minimum distance between circles.
+ * @param rnd Places the circles. Pass a seeded one to get the same circles in every run.
  */
 fun simpleCirclePacker(
     rect: Rect,
@@ -21,6 +23,7 @@ fun simpleCirclePacker(
     maxRadius: Float = 20f,
     growth: Int = 1,
     padding: Int = 20,
+    rnd: Random = Random,
     isInside: (Circle) -> Boolean = { true },
 ): List<Circle> {
     val circles = mutableListOf<Circle>()
@@ -30,8 +33,8 @@ fun simpleCirclePacker(
     }
 
     repeat(attempts) {
-        val x = rndf(rect.left, rect.right)
-        val y = rndf(rect.top, rect.bottom)
+        val x = rnd.rndf(rect.left, rect.right)
+        val y = rnd.rndf(rect.top, rect.bottom)
         var newCircle = Circle(x, y, minRadius)
         if (!newCircle.isValid()) {
             return@repeat

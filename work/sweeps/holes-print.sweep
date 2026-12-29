@@ -1,0 +1,5 @@
+art    = bubbles.holes.HolesKt
+module = arts:bubbles
+out    = output/print/holes
+sheet  = off
+size   = 6000
