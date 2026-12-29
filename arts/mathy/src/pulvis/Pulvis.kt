@@ -4,6 +4,7 @@ import dev.oblac.gart.Gart
 import dev.oblac.gart.color.BwColors
 import dev.oblac.gart.color.Palettes
 import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.fx.supersampled
 import dev.oblac.gart.gfx.drawCircle
 import dev.oblac.gart.gfx.fillOf
@@ -44,7 +45,7 @@ import kotlin.random.Random
  */
 private val SIDE = pi("side", 4, 1..5) // plates a side. at 6 i run out of tones
 private val ALONE = SIDE == 1
-private val SIZE = pi("size", if (ALONE) 1024 else 2048, 256..8192)
+private val SIZE = pi("size", if (ALONE) 1024 else 2048, 256..16384) // px a side. pulvis-print.sweep makes it big
 private val SEED = pi("seed", 1)
 private val OUT = ps("out", "pulvis")
 private val SS = pi("ss", 2, 1..4)
@@ -54,11 +55,12 @@ private val JUMPS = pi("jumps", 50, 0..400) // how long the plate shakes. 10 is 
 private val KICK = pf("kick", 0.035f, 0.001f..0.2f) // the longest jump, in plates. over 0.1 the grains leap across lines
 private val FLOW = pf("flow", if (ALONE) 0f else 0.8f, 0f..2f) // how strong the tide is. 0 is each plate for itself, 1.5 is fog
 
-private val EDGE = if (ALONE) SIZE * 102f / 1024 else SIZE * 0.07f
-private val GAP = SIZE * 0.028f
-private val PLATE = (SIZE - 2 * EDGE - (SIDE - 1) * GAP) / SIDE
+// the sheet is 1 wide, px come in only when a grain is drawn. so the tide and the sand dont care about the size
+private val EDGE = if (ALONE) 102f / 1024 else 0.07f
+private const val GAP = 0.028f
+private val PLATE = (1 - 2 * EDGE - (SIDE - 1) * GAP) / SIDE
 private const val SUN = 0.134f // radius of the red patch, in plates
-private const val GRAIN = 0.6f // px
+private val GRAIN = 0.6f * (SIZE / (if (ALONE) 1024f else 2048f)) // px, 0.6 at the default size
 
 private val GROUND = BwColors.warmBlack0
 private val SAND = BwColors.parchment
@@ -89,8 +91,10 @@ private class Plate(private val rnd: Random, private val corner: Point) {
         if (FLOW == 0f) return KICK
         val t = (p.x + p.y) / 2
         val even = 10f / mix(low.pitch, high.pitch, t)
-        return KICK * even * tide(Point((corner.x + p.x * PLATE) / SIZE, (corner.y + p.y * PLATE) / SIZE))
+        return KICK * even * tide(onSheet(p))
     }
+
+    private fun onSheet(p: Point) = Point(corner.x + p.x * PLATE, corner.y + p.y * PLATE)
 
     // one common tone is enough to look like the same plate twice
     fun like(o: Plate) = low == o.low || high == o.high || sun.vecTo(o.sun).length() < 0.07f
@@ -112,7 +116,8 @@ private class Plate(private val rnd: Random, private val corner: Point) {
         val red = fillOf(RED).apply { alpha = 200 }
         for (p in grains) {
             val ink = if (sun.vecTo(p).length() < SUN) red else sand
-            c.drawCircle(Point(corner.x + p.x * PLATE, corner.y + p.y * PLATE), GRAIN, ink)
+            val at = onSheet(p)
+            c.drawCircle(Point(at.x * SIZE, at.y * SIZE), GRAIN, ink)
         }
     }
 }
@@ -142,17 +147,18 @@ fun main(args: Array<String>) {
     val gart = Gart.of("pulvis", SIZE, SIZE)
     val sw = Stopwatch()
 
-    val big = gart.supersampled(SS)
+    val ss = gart.fitSupersample(SS)
+    val big = gart.supersampled(ss)
     val c = big.canvas
     c.clear(GROUND)
-    c.scale(SS.toFloat(), SS.toFloat())
+    c.scale(ss.toFloat(), ss.toFloat())
 
     val plates = plates()
     // each plate rolls its own dice, so they can all shake at once
     val sand = plates.parallelStream().map { it.settle() }.toList()
     plates.forEachIndexed { i, plate -> plate.draw(c, sand[i]) }
 
-    val g = big.downsample(SS)
+    val g = big.downsample(ss)
     gart.saveImage(g, OUT.ensureExtension())
     println("pulvis: seed=$SEED, tones ${plates.joinToString { "${it.low.n}:${it.low.m}+${it.high.n}:${it.high.m}" }}, ${sw.ms}ms")
     if (detectHeadlessFlags(args)) return

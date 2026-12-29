@@ -1,0 +1,5 @@
+art    = lines.tapes.TapesAKt
+module = arts:lines
+out    = output/print/tapesA
+sheet  = off
+size   = 6000

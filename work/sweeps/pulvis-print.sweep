@@ -1,0 +1,5 @@
+art    = pulvis.PulvisKt
+module = arts:mathy
+out    = output/print/pulvis
+sheet  = off
+size   = 6000
