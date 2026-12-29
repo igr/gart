@@ -4,26 +4,34 @@ import dev.oblac.gart.Dimension
 import dev.oblac.gart.Gart
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.gfx.*
+import dev.oblac.gart.io.detectHeadlessFlags
+import dev.oblac.gart.io.ensureExtension
+import dev.oblac.gart.io.pi
+import dev.oblac.gart.io.ps
 import dev.oblac.gart.noise.Perlin
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.Point
 import kotlin.math.cos
 import kotlin.math.sin
 
-fun main() {
-    val gart = Gart.of("sf9", 1024, 1024)
+fun main(args: Array<String>) {
+    val headless = detectHeadlessFlags(args)
+    val gart = Gart.of("sf9", size, size)
     println(gart)
-    val d = gart.d
-    val w = gart.window()
 
     val g = gart.gartvas()
     val c = g.canvas
-    draw(c, d)
+    // all of it is in px of a 1024 page, the canvas zooms it to the print
+    c.scale(size / 1024f, size / 1024f)
+    draw(c, Dimension(1024, 1024))
 
-    gart.saveImage(g)
-
-    w.showImage(g)
+    gart.saveImage(g, out.ensureExtension("png"))
+    if (!headless) gart.window().showImage(g)
 }
+
+private val size = pi("size", 1024, 256..16384)  // px a side. sf9-print.sweep makes it big
+private val out = ps("out", "sf9")
+private val k = size / 1024f
 
 private val colorBack = RetroColors.black01
 private val colorInk = RetroColors.white01
@@ -54,7 +62,7 @@ private fun drawWiggyCircle(c: Canvas, center: Point, radius: Float, color: Int)
     val pscale = 0.01
 
     Circle(center.x, center.y, radius)
-        .points(300)
+        .points((300 * k).toInt())    // 300 on the 1024 page. a print needs more or the corners show
         .map {
             val noise = Perlin.noise(it.x * pscale, it.y * pscale, 0.0)
             it.moveTowards(center, -noise.toFloat() * 20f)

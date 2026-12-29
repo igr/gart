@@ -1,0 +1,5 @@
+art    = sf.SF13Kt
+module = arts:sf
+out    = output/print/sf13
+sheet  = off
+size   = 6000

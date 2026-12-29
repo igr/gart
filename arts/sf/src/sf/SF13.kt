@@ -5,6 +5,7 @@ import dev.oblac.gart.Gart
 import dev.oblac.gart.color.RetroColors
 import dev.oblac.gart.color.alpha
 import dev.oblac.gart.fx.downsample
+import dev.oblac.gart.fx.fitSupersample
 import dev.oblac.gart.gfx.drawRoundBorder
 import dev.oblac.gart.gfx.fillOf
 import dev.oblac.gart.gfx.outlineOf
@@ -44,17 +45,21 @@ import kotlin.random.Random
  */
 fun main(args: Array<String>) {
     val headless = detectHeadlessFlags(args)
-    val gart = Gart.of("sf13", 1024, 1024)
+    val gart = Gart.of("sf13", SIZE, SIZE)
     println(gart)
     println("seed=$SEED")
     val d = gart.d
 
-    val big = gart.gartvas(Dimension(d.w * SS, d.h * SS))
-    draw(big.canvas, d)
+    val ss = gart.fitSupersample(SS)
+    val big = gart.gartvas(Dimension(d.w * ss, d.h * ss))
+    // the plate is cut in px of a 1024 page times SS, the canvas zooms it to the print
+    val zoom = d.wf * ss / (1024f * SS)
+    big.canvas.scale(zoom, zoom)
+    draw(big.canvas, Dimension(1024, 1024))
 
     // box average, not scaleImage - skias samplers leave hairlines at this spacing rippling
-    val g = big.downsample(SS)
-    g.canvas.drawRoundBorder(d, 10f, 40f, colorBack)
+    val g = big.downsample(ss)
+    g.canvas.drawRoundBorder(d, 10f * k, 40f * k, colorBack)
 
     gart.saveImage(g, "$OUT.png")
     if (!headless) gart.window().showImage(g)
@@ -62,6 +67,8 @@ fun main(args: Array<String>) {
 
 private val SEED = pi("seed", 49)
 private val OUT = ps("out", "sf13")
+private val SIZE = pi("size", 1024, 256..16384)     // px a side. sf13-print.sweep makes it big
+private val k = SIZE / 1024f
 private val rng = Random(SEED)
 private const val SS = 3                            // lines this thin need the supersample
 private val NZOFF = noiseOffset(SEED.toLong())      // simplex is seedless, shift the window instead
@@ -227,9 +234,9 @@ private fun shadowed(px: Float, py: Float, pz: Float, self: Body, L: Vec3, minR:
 
 // ==== the lathe ====
 
-private val xs = FloatArray(8192)
-private val ys = FloatArray(8192)
-private val hw = FloatArray(8192)
+private val xs = FloatArray((8192 * k).toInt())
+private val ys = FloatArray((8192 * k).toInt())
+private val hw = FloatArray((8192 * k).toInt())
 
 // cut in red, lit from inside so the shade is limb darkening, and the relief runs finer and
 // rougher so it reads as granulation with a few dark spots
@@ -272,12 +279,13 @@ private inline fun lathe(
     c.clipPath(PathBuilder().addCircle(b.x * SS, b.y * SS, b.r * SS).detach())
     c.clear(colorBack)
     val n = max(3, (PIf * b.r / PITCH).toInt())
-    for (k in 0 until n) {
-        val phi = -PIf / 2 + (k + 0.5f) * PIf / n
+    for (lat in 0 until n) {
+        val phi = -PIf / 2 + (lat + 0.5f) * PIf / n
         val cp = cos(phi)
         val sp = sin(phi)
         val cr = cp * b.r
         val sr = sp * b.r
+        // step stays 1.5 px of the page at print size too. a finer one gives the sun a sawtooth rim
         val m = max(24, (2 * PIf * cr / 1.5f).toInt())
         // walk the parallel, keeping the runs on the near side
         var cnt = 0
@@ -344,19 +352,19 @@ private fun drawRings(c: Canvas, d: Dimension) {
     // seam of each ring points from the frame centre out through the sun, where nobody looks
     val seam = atan2(sunY - d.cy, sunX - d.cx)
     var r = SUNR * 1.12f
-    for (k in 0 until RINGS) {
+    for (i in 0 until RINGS) {
         if (r > far) break
-        val t = k / RINGS.toFloat()
+        val t = i / RINGS.toFloat()
         val ink = fillOf(alpha(colorInk, (235 * (1f - t).pow(1.2f)).toInt().coerceAtLeast(24)))
         drawRing(c, r, RINGW * (1f - 0.7f * t), seam, ink)
-        r += RGAP * (1f + 0.04f * k)
+        r += RGAP * (1f + 0.04f * i)
     }
 }
 
 // one ring, w wide. a body in the way still throws a shadow: the ring runs through it thinned
 // to the eclipse weight
 private fun drawRing(c: Canvas, r: Float, w: Float, seam: Float, ink: Paint) {
-    val m = max(96, (2 * PIf * r / 2f).toInt()).coerceAtMost(8000)
+    val m = max(96, (2 * PIf * r * k / 2f).toInt()).coerceAtMost((8000 * k).toInt())
     var cnt = 0
     for (i in 0..m) {
         val th = seam + i * 2 * PIf / m
