@@ -1,0 +1,5 @@
+art    = sf.SF5Kt
+module = arts:sf
+out    = output/print/sf5
+sheet  = off
+size   = 6000
