@@ -49,6 +49,8 @@ Example folder contains several small projects demonstrating various features of
 ## 🙋‍♀️ Who is using Gȧrt?
 
 + **Gȧrt** artwork ships as wallpapers in [Smart Launcher](https://www.smartlauncher.net)
++ [Sage Ross & Mode Collapse](https://modecollapse.ragesoss.com/cognitive-surrender-gypsy-jazz/licium-waves/)
++ [Bleep Twig](https://bleeptwig.substack.com/p/a-call-and-response-six-broadcasts)
 
 (Contact me if you want to be added to this list.)
 
