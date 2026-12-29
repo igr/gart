@@ -1,0 +1,5 @@
+art    = lacer.LacerKt
+module = arts:layers
+out    = output/print/lacer
+sheet  = off
+size   = 6000
